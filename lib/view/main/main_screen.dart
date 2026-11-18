@@ -124,128 +124,129 @@ class MainView extends StatelessWidget {
     if (width < 960.0) {
       numberOfRows = 1;
     }*/
-    return BlocBuilder<MainViewCubit, MainViewState>(
-      bloc: MainViewCubit(
+    return BlocProvider(
+      create: (context) => MainViewCubit(
         connectionService: context.read<ConnectionServiceInterface>(),
         screenManager: context.read<ScreenRepository>(),
         customWidgetManager: context.read<CustomWidgetRepository>(),
       ),
-      builder: (context, state) {
-        final generalRepository = context.read<GeneralRepository>();
+      child: BlocBuilder<MainViewCubit, MainViewState>(
+        builder: (context, state) {
+          final generalRepository = context.read<GeneralRepository>();
 
-        return StreamBuilder<int>(
-          stream: generalRepository.settingsChangedStreamController.stream,
-          initialData: 0,
-          builder: (context, _) {
-            final useBottomTabBar = generalRepository.useBottomTabBar;
+          return StreamBuilder<int>(
+            stream: generalRepository.settingsChangedStreamController.stream,
+            initialData: 0,
+            builder: (context, _) {
+              final useBottomTabBar = generalRepository.useBottomTabBar;
 
-            return DefaultTabController(
-              length: state.screens.length,
-              child: Builder(
-                builder: (context) {
-                  final tabBar = TabBar(
-                    tabAlignment: TabAlignment.start,
-                    onTap: (i) {},
-                    indicatorWeight: 3,
-                    isScrollable: true,
-                    tabs: state.screens
-                        .map<ScreenTab>((e) => ScreenTab(screen: e))
-                        .toList(),
-                  );
-
-                  final PreferredSizeWidget scrollableTabBar = PreferredSize(
-                    preferredSize: tabBar.preferredSize,
-                    child: ScrollConfiguration(
-                      behavior: const _DesktopTabBarScrollBehavior(),
-                      child: tabBar,
-                    ),
-                  );
-
-                  return Scaffold(
-                    appBar: AppBar(
-                      toolbarHeight: 90,
-                      centerTitle: true,
-                      leading: MainViewAppBarLeading(
-                        connectionStatus: state.connectionStatus,
-                      ),
-                      title: MainViewBarTitle(screens: state.screens),
-                      bottom: useBottomTabBar ? null : scrollableTabBar,
-                      actions: [
-                        StreamBuilder(
-                          stream: context
-                              .read<NotificationServiceImpl>()
-                              .notificationStream,
-                          builder: (context, state) {
-                            return Badge(
-                              isLabelVisible:
-                                  context
-                                      .read<NotificationServiceImpl>()
-                                      .unreadNotifications >
-                                  0,
-                              label:
-                                  context
-                                          .read<NotificationServiceImpl>()
-                                          .unreadNotifications >
-                                      0
-                                  ? Text(
-                                      "${context.read<NotificationServiceImpl>().unreadNotifications}",
-                                    )
-                                  : null,
-                              child: IconButton(
-                                onPressed: () => {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const NotificationLogViewScreen(),
-                                    ),
-                                  ),
-                                },
-                                icon: const Icon(Icons.notifications),
-                              ),
-                            );
-                          },
-                        ),
-                        IconButton(
-                          onPressed: () => {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => MainSettingsScreen(),
-                              ),
-                            ),
-                          },
-                          icon: const Icon(Icons.settings),
-                        ),
-                      ],
-                    ),
-                    body: TabBarView(
-                      key: GlobalKey(),
-                      children: state.screens
-                          .map(
-                            (t) => ScreenView(
-                              screen: t,
-                              numberOfRows: numberOfRows,
-                            ),
-                          )
+              return DefaultTabController(
+                length: state.screens.length,
+                child: Builder(
+                  builder: (context) {
+                    final tabBar = TabBar(
+                      tabAlignment: TabAlignment.start,
+                      onTap: (i) {},
+                      indicatorWeight: 3,
+                      isScrollable: true,
+                      tabs: state.screens
+                          .map<ScreenTab>((e) => ScreenTab(screen: e))
                           .toList(),
-                    ),
-                    bottomNavigationBar: useBottomTabBar
-                        ? Material(
-                            elevation: 8,
-                            child: SafeArea(
-                              top: false,
-                              child: scrollableTabBar,
-                            ),
-                          )
-                        : null,
-                  );
-                },
-              ),
-            );
-          },
-        );
-      },
+                    );
+
+                    final PreferredSizeWidget scrollableTabBar = PreferredSize(
+                      preferredSize: tabBar.preferredSize,
+                      child: ScrollConfiguration(
+                        behavior: const _DesktopTabBarScrollBehavior(),
+                        child: tabBar,
+                      ),
+                    );
+
+                    return Scaffold(
+                      appBar: AppBar(
+                        toolbarHeight: 90,
+                        centerTitle: true,
+                        leading: MainViewAppBarLeading(
+                          connectionStatus: state.connectionStatus,
+                        ),
+                        title: MainViewBarTitle(screens: state.screens),
+                        bottom: useBottomTabBar ? null : scrollableTabBar,
+                        actions: [
+                          StreamBuilder(
+                            stream: context
+                                .read<NotificationServiceImpl>()
+                                .notificationStream,
+                            builder: (context, state) {
+                              return Badge(
+                                isLabelVisible:
+                                    context
+                                        .read<NotificationServiceImpl>()
+                                        .unreadNotifications >
+                                    0,
+                                label:
+                                    context
+                                            .read<NotificationServiceImpl>()
+                                            .unreadNotifications >
+                                        0
+                                    ? Text(
+                                        "${context.read<NotificationServiceImpl>().unreadNotifications}",
+                                      )
+                                    : null,
+                                child: IconButton(
+                                  onPressed: () => {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const NotificationLogViewScreen(),
+                                      ),
+                                    ),
+                                  },
+                                  icon: const Icon(Icons.notifications),
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            onPressed: () => {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MainSettingsScreen(),
+                                ),
+                              ),
+                            },
+                            icon: const Icon(Icons.settings),
+                          ),
+                        ],
+                      ),
+                      body: TabBarView(
+                        children: state.screens
+                            .map(
+                              (t) => ScreenView(
+                                screen: t,
+                                numberOfRows: numberOfRows,
+                              ),
+                            )
+                            .toList(),
+                      ),
+                      bottomNavigationBar: useBottomTabBar
+                          ? Material(
+                              elevation: 8,
+                              child: SafeArea(
+                                top: false,
+                                child: scrollableTabBar,
+                              ),
+                            )
+                          : null,
+                    );
+                  },
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

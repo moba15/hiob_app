@@ -1,52 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
+import 'package:smart_home/repository/general_repository.dart';
 import 'package:smart_home/screen/screen.dart';
 
 class ScreenView extends StatelessWidget {
   final Screen screen;
   final int numberOfRows;
-  const ScreenView({
-    super.key,
-    required this.screen,
-    required this.numberOfRows,
-  });
+  const ScreenView({super.key, required this.screen, this.numberOfRows = 1});
+
+  Widget _buildTemplateCard(dynamic template) {
+    if (template is CustomWidget) {
+      return Card(child: template.widget, key: ValueKey(template.id));
+    } else if (template is CustomGroupWidget) {
+      return Card(child: template.widget, key: ValueKey(template.id));
+    } else {
+      return const Text("Error 404");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: 1,
-      itemBuilder: (context, index) {
-        List<dynamic> templates = screen.widgetTemplates;
-        List<List<dynamic>> rows = List.generate(numberOfRows, (index) {
-          List<dynamic> row = [];
-          for (int i = index; i < templates.length; i += numberOfRows) {
-            row.add(templates[i]);
-          }
-          return row;
-        });
-        rows.removeWhere((element) => element.isEmpty);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (List<dynamic> t in rows)
-              Expanded(
-                child: Column(
-                  children: t.map((e) {
-                    if (e is CustomWidget) {
-                      return Card(child: e.widget);
-                    } else if (e is CustomGroupWidget) {
-                      return Card(child: e.widget);
-                    } else {
-                      return const Text("Error 404");
-                    }
-                  }).toList(),
-                ),
-              ),
-          ],
-        );
-      },
+    final templates = screen.widgetTemplates;
+    final columnOverride = context.read<GeneralRepository>().screenColumns;
+
+    return CustomScrollView(
+      slivers: [
+        if (columnOverride != null && columnOverride > 0)
+          SliverMasonryGrid.count(
+            crossAxisCount: columnOverride,
+            itemBuilder: (context, index) =>
+                _buildTemplateCard(templates[index]),
+            childCount: templates.length,
+          )
+        else
+          SliverMasonryGrid.extent(
+            maxCrossAxisExtent: 400,
+            itemBuilder: (context, index) =>
+                _buildTemplateCard(templates[index]),
+            childCount: templates.length,
+          ),
+      ],
     );
   }
 }

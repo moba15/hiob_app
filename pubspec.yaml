@@ -94,6 +94,7 @@ dependencies:
   firebase_messaging: ^16.2.0
   ionicons_plus: ^0.2.5
   firebase_core: ^4.13.0
+  flutter_staggered_grid_view: ^0.7.0
 
  
 
