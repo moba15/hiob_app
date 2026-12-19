@@ -4,7 +4,6 @@ import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.da
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/settings/custom_webview_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/webview/view/custom_webview_widget_view.dart';
 
 part 'custom_webview_widget.freezed.dart';
@@ -35,11 +34,6 @@ abstract class CustomWebViewWidget
     CustomPopupmenu? customPopupmenu,
     WidgetTheme? customTheme,
   }) = _CustomWebViewWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomWebViewWidgetSettingView(customWebViewWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {

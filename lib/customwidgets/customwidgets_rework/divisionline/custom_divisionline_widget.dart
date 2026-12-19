@@ -4,7 +4,6 @@ import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.da
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/settings/custom_divisionline_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/view/custom_divisionline_widget_view.dart';
 
 part 'custom_divisionline_widget.freezed.dart';
@@ -30,11 +29,6 @@ abstract class CustomDivisionlineWidget
     CustomPopupmenu? customPopupmenu,
     WidgetTheme? customTheme,
   }) = _CustomDivisionlineWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomDivisionlineWidgetSettingsView(customDivisionlineWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {

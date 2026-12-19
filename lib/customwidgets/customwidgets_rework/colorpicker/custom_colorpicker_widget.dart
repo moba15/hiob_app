@@ -4,7 +4,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/settings/custom_colorpicker_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/view/custom_colorpicker_widget_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 
@@ -37,11 +36,6 @@ abstract class CustomColorPickerWidget
     CustomPopupmenu? customPopupmenu,
     WidgetTheme? customTheme,
   }) = _CustomColorPickerWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomColorPickerWidgetSettingsView(customColorPickerWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {

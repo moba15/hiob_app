@@ -2,21 +2,10 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:smart_home/customwidgets/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/button/custom_button_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom_colorpicker_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/custom_networkplayer_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_value_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table_widget.dart';
+import 'package:smart_home/customwidgets/registry/widget_factory.dart';
 import 'package:smart_home/manager/file_manager.dart';
 import 'package:smart_home/repository/screen_repository.dart';
-import 'package:smart_home/services/service_container.dart';
 
 class CustomWidgetRepository {
   String templateKey = "templateKey";
@@ -58,99 +47,21 @@ class CustomWidgetRepository {
   }
 
   List<CustomWidget> loadTemplate(List<dynamic> listRaw) {
-    List<CustomWidget> templates = [];
-    for (Map<String, dynamic> templateRaw in listRaw) {
+    final List<CustomWidget> loadedTemplates = [];
+    for (final templateRaw in listRaw) {
+      if (templateRaw is! Map<String, dynamic>) {
+        continue;
+      }
       try {
         final String? name = templateRaw["name"];
         final String? id = templateRaw["id"];
         if (name == null || id == null) {
           continue;
         }
-        Map<String, dynamic> widgetRaw = Map<String, dynamic>.from(
-          templateRaw["widget"] ?? templateRaw,
-        );
-        widgetRaw["id"] = id;
-        widgetRaw["name"] = name;
-        if (widgetRaw["type"] == null) {
-          continue;
+        final customWidget = WidgetFactory.fromJson(templateRaw);
+        if (customWidget != null) {
+          loadedTemplates.add(customWidget);
         }
-        String typeRaw = widgetRaw["type"];
-        String normalizedType = typeRaw
-            .replaceAll("CustomWidgetTypeDeprecated.", "")
-            .replaceAll("WidgetType.", "");
-
-        if (normalizedType == "line") {
-          templates.add(
-            CustomDivisionlineWidget(
-              id: id,
-              name: name,
-              thickness: widgetRaw["thickness"] ?? 3,
-            ),
-          );
-          continue;
-        }
-        //TODO maybe removeable
-        if (normalizedType == "graph" ||
-            normalizedType == "colorPallete" ||
-            normalizedType == "mediaPlayer" ||
-            normalizedType == "alertDialog" ||
-            normalizedType == "group") {
-          continue;
-        }
-
-        WidgetType? type;
-        for (var element in WidgetType.values) {
-          // Use enum identifier via toString() since CustomWidgetTypeExtension shadows .name.
-          final enumName = element.toString().split('.').last;
-          if (enumName == normalizedType || element.toString() == typeRaw) {
-            type = element;
-            break;
-          }
-        }
-        if (type == null) {
-          continue;
-        }
-        widgetRaw["type"] = type.toString().split('.').last;
-
-        CustomWidget? customWidget;
-        switch (type) {
-          case WidgetType.group:
-            continue;
-          case WidgetType.input:
-            customWidget = CustomInputWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.button:
-            customWidget = CustomButtonWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.webViewNew:
-            customWidget = CustomWebViewWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.tableNew:
-            customWidget = CustomTableWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.valueNew:
-            customWidget = CustomValueWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.multiselection:
-            customWidget = CustomMultiselectionWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.colorPicker:
-            customWidget = CustomColorPickerWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.networkPlayer:
-            customWidget = CustomNetworkPlayerWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.slider:
-            customWidget = CustomSliderWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.switchWidget:
-            customWidget = CustomSwitchWidget.fromJson(widgetRaw);
-            break;
-          case WidgetType.divisionLine:
-            customWidget = CustomDivisionlineWidget.fromJson(widgetRaw);
-            break;
-        }
-        templates.add(customWidget);
       } catch (e, stackTrace) {
         developer.log(
           "CustomWidgetRepository | loadTemplate error for ${templateRaw["name"]} (${templateRaw["id"]}): $e",
@@ -159,7 +70,7 @@ class CustomWidgetRepository {
         );
       }
     }
-    return templates;
+    return loadedTemplates;
   }
 
   Future<void> reload() async {

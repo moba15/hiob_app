@@ -10,6 +10,8 @@ import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/custompopup/view/settings/cutsom_popupmenu_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/bloc/cubit/custom_widget_bloc_cubit.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
+import 'package:smart_home/customwidgets/registry/auto_settings_form.dart';
+import 'package:smart_home/customwidgets/registry/widget_manifest.dart';
 import 'package:smart_home/services/service_container.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 
@@ -20,6 +22,7 @@ class TemplateAddPage extends StatefulWidget {
   final CustomWidget? preSelectedTemplate;
   final Function(CustomWidget)? onSave;
   final bool Function(WidgetType)? filter;
+
   const TemplateAddPage({
     super.key,
     required this.customWidgetManager,
@@ -34,34 +37,47 @@ class TemplateAddPage extends StatefulWidget {
 
 class _TemplateAddPageState extends State<TemplateAddPage> {
   final GlobalKey _nameKey = GlobalKey();
-  WidgetType? _selectedType;
+  GlobalKey<AutoSettingsFormState> _formKey =
+      GlobalKey<AutoSettingsFormState>();
+  late WidgetManifest _selectedManifest;
+  late CustomWidget _currentWidget;
   String? _oldJSON;
   final TextEditingController _nameController = TextEditingController();
-  CustomWidgetSettingWidget? _customWidgetSettingWidget;
   late CustomWidgetBlocCubit customWidgetBlocCubit;
+
   @override
   void initState() {
-    _nameController.value = TextEditingValue(
-      text: widget.preSelectedTemplate?.name ?? "",
-    );
-    //TODO Refactor Customwidget type
-    _selectedType = WidgetType.values.firstWhere(
-      (element) => element.name == widget.preSelectedTemplate?.type?.name,
-      orElse: () => WidgetType.button,
-    );
-    _customWidgetSettingWidget =
-        widget.preSelectedTemplate?.settingWidget ??
-        _selectedType!.settingWidget;
-    _oldJSON = jsonEncode(_customWidgetSettingWidget!.customWidget.toJson());
-
-    customWidgetBlocCubit = CustomWidgetBlocCubit();
     super.initState();
+    WidgetRegistry.ensureInitialized();
+
+    final initialType = widget.preSelectedTemplate?.type ?? WidgetType.button;
+    _selectedManifest =
+        WidgetRegistry.getByType(initialType) ??
+        WidgetRegistry.getByType(WidgetType.button)!;
+
+    _currentWidget =
+        widget.preSelectedTemplate ?? _selectedManifest.createDefault();
+    _nameController.value = TextEditingValue(text: _currentWidget.name);
+    _oldJSON = jsonEncode(_currentWidget.toJson());
+    customWidgetBlocCubit = CustomWidgetBlocCubit();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    customWidgetBlocCubit.close();
     super.dispose();
+  }
+
+  List<WidgetManifest> _availableManifests() {
+    return WidgetRegistry.getAll()
+        .where(
+          (m) =>
+              (m.widgetType != WidgetType.group &&
+                  (widget.filter == null || widget.filter!(m.widgetType))) ||
+              m.widgetType == _selectedManifest.widgetType,
+        )
+        .toList(growable: false);
   }
 
   Widget mainScreen(BuildContext context) {
@@ -70,12 +86,14 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
         title: Text(getAppLocalizations(context).edit_template_page_title),
         actions: [
           IconButton(
-            tooltip: "Help: ${_selectedType?.name ?? ""}",
+            tooltip: "Help: ${_selectedManifest.displayName}",
             onPressed: () {
-              if (_customWidgetSettingWidget != null) {
-                ShowCaseWidget.of(
-                  context,
-                ).startShowCase(_customWidgetSettingWidget!.showKeys);
+              final keys = <GlobalKey>[
+                _nameKey,
+                ...?_formKey.currentState?.showKeys,
+              ];
+              if (keys.isNotEmpty) {
+                ShowCaseWidget.of(context).startShowCase(keys);
               }
             },
             icon: const Icon(Icons.help_outline),
@@ -86,9 +104,9 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
                 showDialog(
                   context: context,
                   builder: (_) => _SaveDialog(
-                    onSave: () => {
-                      _save(),
-                      Navigator.popUntil(context, (route) => route.isFirst),
+                    onSave: () {
+                      _save();
+                      Navigator.popUntil(context, (route) => route.isFirst);
                     },
                     cancel: () =>
                         Navigator.popUntil(context, (route) => route.isFirst),
@@ -107,46 +125,52 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
         onPressed: _save,
         child: const Icon(Icons.save),
       ),
-      body: BlocProvider(
-        create: (_) {
-          return customWidgetBlocCubit;
-        },
+      body: BlocProvider.value(
+        value: customWidgetBlocCubit,
         child: Stack(children: [_listView()]),
       ),
     );
   }
 
   ListView _listView() {
+    final manifests = _availableManifests();
+
     return ListView(
       children: [
         Container(
           margin: const EdgeInsets.only(left: 20, right: 20, top: 10),
           child: DropdownButtonFormField<WidgetType>(
             items: [
-              for (WidgetType c in WidgetType.values.where(
-                (value) =>
-                    (value != WidgetType.group &&
-                        (widget.filter == null || widget.filter!(value))) ||
-                    value == _selectedType,
-              ))
-                DropdownMenuItem(value: c, child: Text(c.name)),
+              for (final manifest in manifests)
+                DropdownMenuItem(
+                  value: manifest.widgetType,
+                  child: Row(
+                    children: [
+                      Icon(manifest.icon, size: 18),
+                      const Gap(8),
+                      Text(manifest.displayName),
+                    ],
+                  ),
+                ),
             ],
-            initialValue: _selectedType,
+            initialValue: _selectedManifest.widgetType,
             onChanged: (WidgetType? type) {
+              if (type == null) return;
+              final nextManifest = WidgetRegistry.getByType(type);
+              if (nextManifest == null) return;
+
               setState(() {
-                _selectedType = type!;
-                if (widget.preSelectedTemplate == null) {
-                  _customWidgetSettingWidget = _selectedType!.settingWidget;
+                _selectedManifest = nextManifest;
+                _formKey = GlobalKey<AutoSettingsFormState>();
+                if (widget.preSelectedTemplate != null &&
+                    widget.preSelectedTemplate!.type == type) {
+                  _currentWidget = widget.preSelectedTemplate!;
                 } else {
-                  if (_selectedType?.name ==
-                      widget.preSelectedTemplate!.type?.name) {
-                    _customWidgetSettingWidget =
-                        widget.preSelectedTemplate!.settingWidget;
-                  } else {
-                    _customWidgetSettingWidget = _selectedType!.settingWidget;
-                  }
+                  _currentWidget = nextManifest.createDefault()
+                    ..name = _nameController.text;
                 }
               });
+              customWidgetBlocCubit.update(_currentWidget);
             },
           ),
         ),
@@ -160,24 +184,18 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
             child: TextField(
               controller: _nameController,
               onChanged: (value) {
-                customWidgetBlocCubit.update(
-                  _customWidgetSettingWidget?.customWidget,
-                );
-                _customWidgetSettingWidget?.customWidget.name = value;
+                _currentWidget.name = value;
+                customWidgetBlocCubit.update(_currentWidget);
               },
               decoration: const InputDecoration(labelText: "Name"),
             ),
           ),
         ),
         _TemplateTabBarView(
-          customWidgetSettingWidget: _customWidgetSettingWidget,
+          manifest: _selectedManifest,
+          customWidget: _currentWidget,
+          formKey: _formKey,
         ),
-
-        /*RepositoryProvider.value(
-              value: widget.customWidgetManager,
-              child: _customWidgetSettingWidget == null
-                  ? const Text("Error")
-                  : _customWidgetSettingWidget as Widget)*/
         const Gap(10),
         const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -192,29 +210,28 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
           ],
         ),
         BlocBuilder<CustomWidgetBlocCubit, int>(
-          buildWhen: (previous, current) {
-            return true;
-          },
+          buildWhen: (previous, current) => true,
           builder: (context, state) {
-            return _preViewWidget();
+            return _preViewWidget(context);
           },
         ),
       ],
     );
   }
 
-  Widget _preViewWidget() {
-    if (_customWidgetSettingWidget != null &&
-        _customWidgetSettingWidget!.validate()) {
-      return _customWidgetSettingWidget!.customWidget.widget;
+  Widget _preViewWidget(BuildContext context) {
+    if (_selectedManifest.validateWidget(_currentWidget)) {
+      return _selectedManifest.buildViewWidget(_currentWidget, context);
     }
     return const Placeholder();
   }
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         if (!_isSaved()) {
           showDialog(
             context: context,
@@ -223,18 +240,16 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
               cancel: () => Navigator.pop(context),
             ),
           );
-          return false;
+          return;
         }
-        return true;
+        Navigator.pop(context);
       },
       child: ShowCaseWidget(builder: (c) => mainScreen(c)),
     );
   }
 
   bool _isSaved() {
-    if (_customWidgetSettingWidget == null) return true;
-    return _oldJSON ==
-        jsonEncode(_customWidgetSettingWidget!.customWidget.toJson());
+    return _oldJSON == jsonEncode(_currentWidget.toJson());
   }
 
   void _save() {
@@ -242,28 +257,21 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
       return;
     }
 
-    if (_customWidgetSettingWidget != null &&
-        _customWidgetSettingWidget!.validate()) {
-      _customWidgetSettingWidget!.customWidget.name = _nameController.text;
+    if (_selectedManifest.validateWidget(_currentWidget)) {
+      _currentWidget.name = _nameController.text;
       if (widget.preSelectedTemplate != null) {
-        _customWidgetSettingWidget!.customWidget.id =
-            widget.preSelectedTemplate!.id;
+        _currentWidget.id = widget.preSelectedTemplate!.id;
         if (widget.onSave == null) {
-          widget.customWidgetManager.edit(
-            template: _customWidgetSettingWidget!.customWidget,
-          );
+          widget.customWidgetManager.edit(template: _currentWidget);
         } else {
-          widget.onSave!(widget.preSelectedTemplate!);
+          widget.onSave!(_currentWidget);
         }
       } else {
-        _customWidgetSettingWidget!.customWidget.id =
-            ServiceContainer.randomString(12);
+        _currentWidget.id = ServiceContainer.randomString(12);
         if (widget.onSave == null) {
-          widget.customWidgetManager.save(
-            template: _customWidgetSettingWidget!.customWidget,
-          );
+          widget.customWidgetManager.save(template: _currentWidget);
         } else {
-          widget.onSave!(_customWidgetSettingWidget!.customWidget);
+          widget.onSave!(_currentWidget);
         }
       }
       Navigator.pop(context);
@@ -272,9 +280,15 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
 }
 
 class _TemplateTabBarView extends StatefulWidget {
-  final CustomWidgetSettingWidget? customWidgetSettingWidget;
+  final WidgetManifest manifest;
+  final CustomWidget customWidget;
+  final GlobalKey<AutoSettingsFormState> formKey;
 
-  const _TemplateTabBarView({required this.customWidgetSettingWidget});
+  const _TemplateTabBarView({
+    required this.manifest,
+    required this.customWidget,
+    required this.formKey,
+  });
 
   @override
   State<_TemplateTabBarView> createState() => __TemplateTabBarViewState();
@@ -283,60 +297,37 @@ class _TemplateTabBarView extends StatefulWidget {
 class __TemplateTabBarViewState extends State<_TemplateTabBarView>
     with TickerProviderStateMixin {
   late TabController _tabController;
-  late bool hasPopupmenu = false;
+  late bool hasPopupmenu;
   late bool hasCustomTheme;
   int currentTab = 0;
+
   @override
   void initState() {
-    hasPopupmenu =
-        widget.customWidgetSettingWidget?.customWidget is CustomWidget &&
-        (widget.customWidgetSettingWidget?.customWidget as CustomWidget)
-            .isAbleToPopupMenu;
-    hasCustomTheme =
-        widget.customWidgetSettingWidget?.customWidget is CustomWidget &&
-        (widget.customWidgetSettingWidget?.customWidget as CustomWidget)
-            .hasCustomTheme;
+    super.initState();
+    _initTabs();
+  }
+
+  void _initTabs() {
+    hasPopupmenu = widget.customWidget.isAbleToPopupMenu;
+    hasCustomTheme = widget.customWidget.hasCustomTheme;
     int length = 1;
-    if (hasPopupmenu) {
-      length++;
-    }
-    if (hasCustomTheme) {
-      length++;
-    }
+    if (hasPopupmenu) length++;
+    if (hasCustomTheme) length++;
+    currentTab = 0;
     _tabController = TabController(length: length, vsync: this);
     _tabController.addListener(() {
       changeTab(_tabController.index);
     });
-
-    super.initState();
   }
 
   @override
   void didUpdateWidget(covariant _TemplateTabBarView oldWidget) {
-    hasPopupmenu =
-        widget.customWidgetSettingWidget?.customWidget is CustomWidget &&
-        (widget.customWidgetSettingWidget?.customWidget as CustomWidget)
-            .isAbleToPopupMenu;
-
-    hasCustomTheme =
-        widget.customWidgetSettingWidget?.customWidget is CustomWidget &&
-        (widget.customWidgetSettingWidget?.customWidget as CustomWidget)
-            .hasCustomTheme;
-    int length = 1;
-    if (hasPopupmenu) {
-      length++;
-    }
-    if (hasCustomTheme) {
-      length++;
-    }
-    currentTab = 0;
-    _tabController.dispose();
-    _tabController = TabController(length: length, vsync: this);
-    _tabController.addListener(() {
-      changeTab(_tabController.index);
-    });
-
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.manifest.typeKey != widget.manifest.typeKey ||
+        !identical(oldWidget.customWidget, widget.customWidget)) {
+      _tabController.dispose();
+      _initTabs();
+    }
   }
 
   @override
@@ -347,10 +338,6 @@ class __TemplateTabBarViewState extends State<_TemplateTabBarView>
 
   @override
   Widget build(BuildContext context) {
-    return _tabView();
-  }
-
-  Widget _tabView() {
     return Column(children: [_tabBar(), _tabBody()]);
   }
 
@@ -367,33 +354,26 @@ class __TemplateTabBarViewState extends State<_TemplateTabBarView>
 
   Widget _tabBody() {
     if (currentTab == 0) {
-      if (widget.customWidgetSettingWidget == null) {
-        return const Text("Error 404");
-      }
-      return widget.customWidgetSettingWidget! as Widget;
+      return widget.manifest.buildSettingsForm(
+        widget.customWidget,
+        formKey: widget.formKey,
+      );
     } else if (currentTab == 1 && hasPopupmenu) {
-      if (widget.customWidgetSettingWidget!.customWidget.customPopupmenu ==
-          null) {
-        widget.customWidgetSettingWidget!.customWidget.customPopupmenu =
-            CustomPopupmenu(customWidgets: []);
-      }
+      widget.customWidget.customPopupmenu ??= CustomPopupmenu(
+        customWidgets: [],
+      );
       return CustomPopupmenuSettingsView(
-        customWidget: widget.customWidgetSettingWidget!.customWidget,
-        customPopupmenu:
-            widget.customWidgetSettingWidget!.customWidget.customPopupmenu ??
-            CustomPopupmenu(customWidgets: []),
+        customWidget: widget.customWidget,
+        customPopupmenu: widget.customWidget.customPopupmenu!,
       );
     } else if (currentTab == 2 || (!hasPopupmenu && currentTab == 1)) {
-      if (widget.customWidgetSettingWidget!.customWidget.customTheme == null) {
-        WidgetTheme customThemeForWidget =
-            (widget.customWidgetSettingWidget!.customWidget).type.emptyTheme;
-        widget.customWidgetSettingWidget!.customWidget.customTheme =
-            customThemeForWidget;
+      if (widget.customWidget.customTheme == null) {
+        final WidgetTheme customThemeForWidget =
+            widget.customWidget.type.emptyTheme;
+        widget.customWidget.customTheme = customThemeForWidget;
         return customThemeForWidget.settingWidget;
       } else {
-        return (widget.customWidgetSettingWidget!.customWidget)
-            .customTheme!
-            .settingWidget;
+        return widget.customWidget.customTheme!.settingWidget;
       }
     }
 
@@ -401,15 +381,17 @@ class __TemplateTabBarViewState extends State<_TemplateTabBarView>
   }
 
   void changeTab(int index) {
-    setState(() {
-      currentTab = index;
-    });
+    if (currentTab != index) {
+      setState(() {
+        currentTab = index;
+      });
+    }
   }
 }
 
 class _SaveDialog extends StatelessWidget {
-  final Function onSave;
-  final Function cancel;
+  final VoidCallback onSave;
+  final VoidCallback cancel;
 
   const _SaveDialog({required this.onSave, required this.cancel});
 
@@ -423,11 +405,17 @@ class _SaveDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => {Navigator.pop(context), cancel()},
+          onPressed: () {
+            Navigator.pop(context);
+            cancel();
+          },
           child: Text(getAppLocalizations(context).exit),
         ),
         TextButton(
-          onPressed: () => {Navigator.pop(context), onSave()},
+          onPressed: () {
+            Navigator.pop(context);
+            onSave();
+          },
           child: Text(getAppLocalizations(context).save),
         ),
       ],

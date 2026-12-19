@@ -29,8 +29,6 @@ abstract class CustomWidget {
   });
 
   @override
-  CustomWidgetSettingWidget get settingWidget;
-  @override
   Widget get widget;
 
   List<String> get dependentDataPoints;

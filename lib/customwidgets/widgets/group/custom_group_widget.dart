@@ -30,7 +30,6 @@ class CustomGroupWidget extends CustomWidget {
          customTheme: null,
        );
 
-  @override
   CustomWidgetSettingWidget get settingWidget =>
       CustomGroupWidgetSettings(customGroupWidget: this);
 

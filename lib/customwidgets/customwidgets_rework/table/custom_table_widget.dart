@@ -4,7 +4,6 @@ import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.da
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/settings/custom_table_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/table/view/custom_table_widget_view.dart';
 
 part 'custom_table_widget.freezed.dart';
@@ -36,11 +35,6 @@ abstract class CustomTableWidget
     CustomPopupmenu? customPopupmenu,
     WidgetTheme? customTheme,
   }) = _CustomTableWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomTableWidgetSettingsView(customTableWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {

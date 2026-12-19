@@ -1,19 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/common_impl/label/widget_label_theme.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
-import 'package:smart_home/customwidgets/custom_widget.dart' as old;
-import 'package:smart_home/customwidgets/customwidgets_rework/button/custom_button_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom_colorpicker_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/custom_networkplayer_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_value_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
 
 enum WidgetType {
   group,
@@ -31,79 +19,6 @@ enum WidgetType {
 }
 
 extension CustomWidgetTypeExtension on WidgetType {
-  CustomWidgetSettingWidget get settingWidget {
-    switch (this) {
-      case WidgetType.input:
-        return CustomInputWidget(
-          id: "",
-          name: "",
-          hintText: "",
-          dataPoint: null,
-          suffix: "",
-        ).settingWidget;
-      case WidgetType.button:
-        return CustomButtonWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.webViewNew:
-        return CustomWebViewWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.tableNew:
-        return CustomTableWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-          columns: {},
-        ).settingWidget;
-      case WidgetType.valueNew:
-        return CustomValueWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.multiselection:
-        return CustomMultiselectionWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-          selections: {},
-        ).settingWidget;
-      case WidgetType.slider:
-        return CustomSliderWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.networkPlayer:
-        return CustomNetworkPlayerWidget(id: "", name: "name").settingWidget;
-      case WidgetType.colorPicker:
-        return CustomColorPickerWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.switchWidget:
-        return CustomSwitchWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case WidgetType.divisionLine:
-        return CustomDivisionlineWidget(id: "", name: "").settingWidget;
-      default:
-        return CustomSwitchWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-    }
-  }
-
   WidgetTheme get emptyTheme {
     switch (this) {
       case WidgetType.valueNew:

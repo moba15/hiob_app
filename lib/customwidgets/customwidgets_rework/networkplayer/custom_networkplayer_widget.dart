@@ -4,7 +4,6 @@ import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.da
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/settings/custom_networkplayer_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/view/custom_networkplayer_widget_view.dart';
 
 part 'custom_networkplayer_widget.freezed.dart';
@@ -37,11 +36,6 @@ abstract class CustomNetworkPlayerWidget
     CustomPopupmenu? customPopupmenu,
     WidgetTheme? customTheme,
   }) = _CustomNetworkPlayerWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomNetworkPlayerWidgetSettingView(customNetworkPlayer: this);
-  }
 
   @override
   List<String> get dependentDataPoints {

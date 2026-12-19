@@ -4,7 +4,6 @@ import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.da
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/settings/custom_input_widget_settings_view.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/input/view/custom_input_widget_view.dart';
 
 part 'custom_input_widget.freezed.dart';
@@ -65,11 +64,6 @@ abstract class CustomInputWidget
     CustomInputDisplayConentType? customInputDisplayConentType,
     @Default(false) bool fullSize,
   }) = _CustomInputWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomInputWidgetSettingsView(customInputWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {
