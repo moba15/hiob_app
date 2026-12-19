@@ -52,6 +52,10 @@ abstract class CustomTableWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      columns: Map<String, String>.from(columns),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

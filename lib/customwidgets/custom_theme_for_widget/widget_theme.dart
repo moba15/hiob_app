@@ -22,4 +22,12 @@ abstract class WidgetTheme with _$WidgetTheme {
   Widget get settingWidget {
     return labelTheme?.settingWidget ?? const SizedBox.shrink();
   }
+
+  WidgetTheme clone() {
+    return copyWith(
+      labelTheme: labelTheme?.copyWith(),
+      valueTheme: valueTheme?.copyWith(),
+      extras: extras != null ? Map<String, dynamic>.from(extras!) : null,
+    );
+  }
 }

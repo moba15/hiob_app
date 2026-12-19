@@ -63,6 +63,8 @@ class CustomGroupWidget extends CustomWidget {
         widgets.add(w.toJson());
       } else if (w is CustomDivisionlineWidget) {
         widgets.add(w.toJson());
+      } else if (w is CustomWidget) {
+        widgets.add(w.toJson());
       } else {
         throw InvalidDataException("Should never happen");
       }

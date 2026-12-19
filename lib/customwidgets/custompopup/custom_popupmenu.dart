@@ -50,6 +50,12 @@ abstract class CustomPopupmenu with _$CustomPopupmenu {
       newIndex: newIndex,
     );
   }
+
+  CustomPopupmenu clone() {
+    return CustomPopupmenu(
+      customWidgets: customWidgets.map((w) => w.clone()).toList(),
+    );
+  }
 }
 
 class CustomWidgetConverter

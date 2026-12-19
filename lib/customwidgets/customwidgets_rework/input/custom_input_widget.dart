@@ -9,13 +9,15 @@ import 'package:smart_home/customwidgets/customwidgets_rework/input/view/custom_
 part 'custom_input_widget.freezed.dart';
 part 'custom_input_widget.g.dart';
 
-enum CustomInputSendMethod { onSubmitted }
+enum CustomInputSendMethod { onSubmitted, onChanged }
 
 extension CustomInputSendMethodExtension on CustomInputSendMethod {
   String get name {
     switch (this) {
       case CustomInputSendMethod.onSubmitted:
         return "On enter";
+      case CustomInputSendMethod.onChanged:
+        return "On change";
     }
   }
 }
@@ -81,6 +83,9 @@ abstract class CustomInputWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

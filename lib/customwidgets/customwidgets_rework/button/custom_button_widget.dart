@@ -53,6 +53,9 @@ abstract class CustomButtonWidget
       _$CustomButtonWidgetFromJson(json);
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

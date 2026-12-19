@@ -46,6 +46,9 @@ abstract class CustomDivisionlineWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

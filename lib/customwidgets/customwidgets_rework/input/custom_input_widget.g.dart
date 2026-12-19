@@ -72,6 +72,7 @@ const _$WidgetTypeEnumMap = {
 
 const _$CustomInputSendMethodEnumMap = {
   CustomInputSendMethod.onSubmitted: 'onSubmitted',
+  CustomInputSendMethod.onChanged: 'onChanged',
 };
 
 const _$CustomInputDisplayConentTypeEnumMap = {

@@ -6,6 +6,7 @@ import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart
 import 'package:smart_home/customwidgets/registry/widget_factory.dart';
 import 'package:smart_home/manager/file_manager.dart';
 import 'package:smart_home/repository/screen_repository.dart';
+import 'package:smart_home/services/service_container.dart';
 
 class CustomWidgetRepository {
   String templateKey = "templateKey";
@@ -160,6 +161,18 @@ class CustomWidgetRepository {
   }
 
   void copyTemplates(List<CustomWidget> templatesToCopy) {
-    throw UnimplementedError("Not implemented yet");
+    for (final template in templatesToCopy) {
+      final copy = template.clone();
+      String newId = ServiceContainer.randomString(12);
+      while (templates.any((t) => t.id == newId)) {
+        newId = ServiceContainer.randomString(12);
+      }
+      copy.id = newId;
+      copy.name = "${copy.name} (Copy)";
+      templates.add(copy);
+    }
+    sort();
+    templatesStreamController.add(templates);
+    fileManager.writeJSONList(templateKey, templates);
   }
 }

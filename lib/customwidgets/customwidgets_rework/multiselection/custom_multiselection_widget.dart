@@ -52,6 +52,10 @@ abstract class CustomMultiselectionWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      selections: Map<String, String>.from(selections),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

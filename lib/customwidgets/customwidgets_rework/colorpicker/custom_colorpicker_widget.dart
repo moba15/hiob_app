@@ -53,6 +53,10 @@ abstract class CustomColorPickerWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      pickersEnabled: Map<ColorPickerType, bool>.from(pickersEnabled),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

@@ -52,6 +52,10 @@ abstract class CustomValueWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      valueMapper: Map<String, String>.from(valueMapper),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }
