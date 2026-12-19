@@ -107,7 +107,7 @@ void main() {
         key: 'custom',
         label: 'Custom',
         helpText: 'Custom UI',
-        builder: (_, __, ___) => const SizedBox.shrink(),
+        builder: (_, _, _) => const SizedBox.shrink(),
         customValidator: (w) => w.name.isEmpty ? 'Name required' : null,
       );
       expect(customDesc.validate(sw), isNull);

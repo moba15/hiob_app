@@ -86,7 +86,7 @@ void main() {
       expect(formKey.currentState!.validate(), isFalse);
 
       // Edit the 'Label (optional)' text field and verify live model mutation
-      final labelField = find.widgetWithText(TextFormField, 'Label (optional)');
+      final labelField = find.widgetWithText(TextField, 'Label (optional)');
       expect(labelField, findsOneWidget);
       await tester.enterText(labelField, 'Bedroom Lamp');
       await tester.pump();

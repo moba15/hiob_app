@@ -216,7 +216,7 @@ void main() {
     //       sliders respond instantaneously without waiting for network RTT.
     test('DSB-09: optimistic control emits immediately before RPC resolves and keeps state on success', () async {
       final rpcCompleter = Completer<bool>();
-      service.onControl = (_, __) => rpcCompleter.future;
+      service.onControl = (_, _) => rpcCompleter.future;
 
       final bloc = DeviceStateBloc(
         deviceService: service,
@@ -327,7 +327,7 @@ void main() {
     blocTest<DeviceStateBloc, DeviceState>(
       'DSB-12: rolls back optimistic value when controllDevice returns false',
       build: () {
-        service.onControl = (_, __) async => false;
+        service.onControl = (_, _) async => false;
         return DeviceStateBloc(
           deviceService: service,
           initialValues: const {'light.1': false},
@@ -353,7 +353,7 @@ void main() {
     blocTest<DeviceStateBloc, DeviceState>(
       'DSB-13: rolls back optimistic value when controllDevice throws',
       build: () {
-        service.onControl = (_, __) async => throw Exception('RPC timeout');
+        service.onControl = (_, _) async => throw Exception('RPC timeout');
         return DeviceStateBloc(
           deviceService: service,
           initialValues: const {'dimmer': 50},
@@ -377,7 +377,7 @@ void main() {
     blocTest<DeviceStateBloc, DeviceState>(
       'DSB-14: rolls back to null when key did not previously exist',
       build: () {
-        service.onControl = (_, __) async => false;
+        service.onControl = (_, _) async => false;
         return DeviceStateBloc(
           deviceService: service,
           initialValues: const {},
@@ -398,7 +398,7 @@ void main() {
     //       only the failed key would silently discard live updates for other devices.
     test('DSB-15: rollback preserves concurrent batch updates to other keys', () async {
       final completer = Completer<bool>();
-      service.onControl = (_, __) => completer.future;
+      service.onControl = (_, _) => completer.future;
 
       final bloc = DeviceStateBloc(
         deviceService: service,

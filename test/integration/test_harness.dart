@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'package:smart_home/l10n/app_localizations.dart';
@@ -117,6 +118,13 @@ Future<GeneralRepository> createTestGeneralRepository({
   int? screenColumns,
 }) async {
   SharedPreferences.setMockInitialValues({});
+  PackageInfo.setMockInitialValues(
+    appName: 'HioB Test',
+    packageName: 'de.bachmaier.smart_home',
+    version: '0.1.0',
+    buildNumber: '1',
+    buildSignature: '',
+  );
   final prefs = await SharedPreferences.getInstance();
   final logger = LoggingService();
   final fileManager = FileManager(pref: prefs, loggingService: logger);

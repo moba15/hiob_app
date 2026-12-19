@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
@@ -151,6 +152,13 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
+      PackageInfo.setMockInitialValues(
+        appName: 'HioB Test',
+        packageName: 'de.bachmaier.smart_home',
+        version: '0.1.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
       final prefs = await SharedPreferences.getInstance();
       final logger = LoggingService();
       final fileManager = FileManager(pref: prefs, loggingService: logger);

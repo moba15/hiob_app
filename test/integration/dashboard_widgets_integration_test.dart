@@ -100,7 +100,7 @@ void main() {
       expect(env.service.controlCalls.last.value, 'OFF');
 
       // Failed RPC -> Switch must roll back to OFF
-      env.service.onControl = (_, __) async => false;
+      env.service.onControl = (_, _) async => false;
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
 

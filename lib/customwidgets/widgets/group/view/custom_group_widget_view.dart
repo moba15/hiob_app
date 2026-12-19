@@ -29,11 +29,14 @@ class CustomGroupWidgetView extends StatelessWidget {
           ),
           children: customGroupWidget.templates.map((e) {
             if (e is CustomDivisionlineWidget) {
-              return e.widget;
+              return KeyedSubtree(key: ValueKey(e.id), child: e.widget);
             } else if (e is CustomGroupWidget) {
-              return CustomGroupWidgetView(customGroupWidget: e);
+              return CustomGroupWidgetView(
+                key: ValueKey(e.id),
+                customGroupWidget: e,
+              );
             } else if (e is CustomWidget) {
-              return e.widget;
+              return KeyedSubtree(key: ValueKey(e.id), child: e.widget);
             } else {
               return const Text("Error 404");
             }
