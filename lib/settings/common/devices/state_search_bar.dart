@@ -42,24 +42,25 @@ class _StateSearchBarState extends State<StateSearchBar> {
 
     if (widget.selectedObject != null) {
       deviceManager.getDeviceById(id: widget.selectedObject!).then((value) {
+        if (!mounted) return;
         setState(() {
           selectedObject = value;
         });
       });
     }
 
+    deviceManager.getSelectableFilters().then((value) {
+      if (!mounted) return;
+      setState(() {
+        filters = {for (var element in value) element: false};
+      });
+    });
+
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (filters.isEmpty) {
-      deviceManager.getSelectableFilters().then((value) {
-        setState(() {
-          filters = {for (var element in value) element: false};
-        });
-      });
-    }
     return BlocProvider.value(
       value: asyncSearchCubit,
       child: DropdownSearchAsync<DeviceInterface>(

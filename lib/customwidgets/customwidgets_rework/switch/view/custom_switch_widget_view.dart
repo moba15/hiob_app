@@ -68,13 +68,15 @@ class _CustomSwitchWidgetViewState extends State<CustomSwitchWidgetView> {
                   ),
                 );
               } else {
-                DeviceControlRequested(
-                  deviceId: widget.customSwitchWidget.dataPoint!,
-                  value:
-                      bool.tryParse(
-                        widget.customSwitchWidget.sendIfOff.trim(),
-                      ) ??
-                      widget.customSwitchWidget.sendIfOff,
+                bloc.add(
+                  DeviceControlRequested(
+                    deviceId: widget.customSwitchWidget.dataPoint!,
+                    value:
+                        bool.tryParse(
+                          widget.customSwitchWidget.sendIfOff.trim(),
+                        ) ??
+                        widget.customSwitchWidget.sendIfOff,
+                  ),
                 );
               }
             },

@@ -61,7 +61,7 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
         double max = math.max(
           widget.customSliderWidget.max.toDouble(),
           double.tryParse(
-                state.getValue(widget.customSliderWidget.dataPoint),
+                state.getValue(widget.customSliderWidget.dataPoint).toString(),
               ) ??
               widget.customSliderWidget.max.toDouble(),
         );
