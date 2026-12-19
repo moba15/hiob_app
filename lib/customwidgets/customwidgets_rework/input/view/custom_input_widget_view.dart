@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
+
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 
 class CustomInputWidgetView extends StatefulWidget {
@@ -13,42 +14,26 @@ class CustomInputWidgetView extends StatefulWidget {
 }
 
 class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
-  DataPointBloc? bloc;
   @override
   void initState() {
-    if (widget.customInputWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customInputWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
-
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant CustomInputWidgetView oldWidget) {
-    bloc?.close();
-    bloc = null;
-    if (widget.customInputWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customInputWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
+    setState(() {});
 
     super.didUpdateWidget(oldWidget);
   }
 
   @override
   void dispose() {
-    bloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.customInputWidget.dataPoint == null || bloc == null) {
+    if (widget.customInputWidget.dataPoint == null) {
       return const Text("Device not found");
     }
 
@@ -61,14 +46,18 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
     if (!widget.customInputWidget.fullSize) {
       return Container(
         margin: const EdgeInsets.only(top: 10),
-        child: BlocBuilder<DataPointBloc, DataPointState>(
-          bloc: bloc,
+        child: BlocBuilder<DeviceStateBloc, DeviceState>(
+          buildWhen: (previous, current) =>
+              previous.getValue(widget.customInputWidget.dataPoint) !=
+              current.getValue(widget.customInputWidget.dataPoint),
           builder: (context, state) {
             TextEditingController textEditingController =
                 TextEditingController();
             if (widget.customInputWidget.customInputDisplayConentType ==
                 CustomInputDisplayConentType.value) {
-              textEditingController.text = state.value.toString();
+              textEditingController.text = state
+                  .getValue(widget.customInputWidget.dataPoint)
+                  .toString();
             }
             const onChanged = null;
             final onSubmitted =
@@ -79,7 +68,7 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
             final hintText =
                 widget.customInputWidget.customInputDisplayConentType ==
                     CustomInputDisplayConentType.hintText
-                ? state.value.toString()
+                ? state.getValue(widget.customInputWidget.dataPoint).toString()
                 : null;
             final String labelText =
                 widget.customInputWidget.label == null ||
@@ -100,10 +89,12 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
                 widthFactor: 0.4,
                 child: TextField(
                   controller: textEditingController,
-                  onChanged: (v) =>
-                      onChanged != null ? onChanged(v, bloc) : null,
-                  onSubmitted: (v) =>
-                      onSubmitted != null ? onSubmitted(v, bloc!) : null,
+                  onChanged: (v) => onChanged != null
+                      ? onChanged(v, context.read<DeviceStateBloc>())
+                      : null,
+                  onSubmitted: (v) => onSubmitted != null
+                      ? onSubmitted(v, context.read<DeviceStateBloc>())
+                      : null,
                   decoration: InputDecoration(
                     hintText: hintText,
                     labelStyle: (widget
@@ -123,14 +114,15 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
     } else {
       return Container(
         margin: const EdgeInsets.only(top: 10),
-        child: BlocBuilder<DataPointBloc, DataPointState>(
-          bloc: bloc,
+        child: BlocBuilder<DeviceStateBloc, DeviceState>(
           builder: (context, state) {
             TextEditingController textEditingController =
                 TextEditingController();
             if (widget.customInputWidget.customInputDisplayConentType ==
                 CustomInputDisplayConentType.value) {
-              textEditingController.text = state.value.toString();
+              textEditingController.text = state
+                  .getValue(widget.customInputWidget.dataPoint)
+                  .toString();
             }
             const onChanged = null;
             final onSubmitted =
@@ -141,7 +133,7 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
             final hintText =
                 widget.customInputWidget.customInputDisplayConentType ==
                     CustomInputDisplayConentType.hintText
-                ? state.value.toString()
+                ? state.getValue(widget.customInputWidget.dataPoint).toString()
                 : null;
             final Text label =
                 widget.customInputWidget.label == null ||
@@ -160,9 +152,12 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
                   );
             return TextField(
               controller: textEditingController,
-              onChanged: (v) => onChanged != null ? onChanged(v, bloc) : null,
-              onSubmitted: (v) =>
-                  onSubmitted != null ? onSubmitted(v, bloc!) : null,
+              onChanged: (v) => onChanged != null
+                  ? onChanged(v, context.read<DeviceStateBloc>())
+                  : null,
+              onSubmitted: (v) => onSubmitted != null
+                  ? onSubmitted(v, context.read<DeviceStateBloc>())
+                  : null,
               decoration: InputDecoration(
                 hintText: hintText,
                 label: label,
@@ -175,7 +170,12 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
     }
   }
 
-  void send(String value, DataPointBloc bloc) {
-    bloc.add(DataPointValueUpdateRequest(oldValue: value, value: value));
+  void send(String value, DeviceStateBloc bloc) {
+    bloc.add(
+      DeviceControlRequested(
+        value: value,
+        deviceId: widget.customInputWidget.dataPoint!,
+      ),
+    );
   }
 }

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom_colorpicker_widget.dart';
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
+
 import 'package:smart_home/services/device/device_service_interface.dart';
 
 class CustomColorPickerWidgetView extends StatefulWidget {
@@ -21,17 +22,11 @@ class CustomColorPickerWidgetView extends StatefulWidget {
 class _CustomColorPickerWidgetViewState
     extends State<CustomColorPickerWidgetView> {
   late String _label;
-  DataPointBloc? _bloc;
+
   late WidgetTheme? theme;
 
   @override
   void initState() {
-    if (widget.customColorPickerWidget.dataPoint != null) {
-      _bloc = DataPointBloc(
-        widget.customColorPickerWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
     _label =
         widget.customColorPickerWidget.label != null &&
             widget.customColorPickerWidget.label!.isNotEmpty
@@ -43,14 +38,7 @@ class _CustomColorPickerWidgetViewState
 
   @override
   void didUpdateWidget(covariant CustomColorPickerWidgetView oldWidget) {
-    _bloc?.close();
     setState(() {
-      if (widget.customColorPickerWidget.dataPoint != null) {
-        _bloc = DataPointBloc(
-          widget.customColorPickerWidget.dataPoint!,
-          deviceService: context.read<DeviceServiceInterface>(),
-        );
-      }
       _label =
           widget.customColorPickerWidget.label != null &&
               widget.customColorPickerWidget.label!.isNotEmpty
@@ -63,19 +51,23 @@ class _CustomColorPickerWidgetViewState
 
   @override
   void dispose() {
-    _bloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_bloc == null) {
+    if (widget.customColorPickerWidget.dataPoint == null) {
       return const ListTile(title: Text("Error 404: Device Not found"));
     }
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: _bloc!,
+    final bloc = context.read<DeviceStateBloc>();
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previous, current) =>
+          previous.getValue(widget.customColorPickerWidget.dataPoint) !=
+          current.getValue(widget.customColorPickerWidget.dataPoint),
       builder: (c, state) {
-        String value = state.value.toString();
+        String value = state
+            .getValue(widget.customColorPickerWidget.dataPoint)
+            .toString();
 
         if (widget.customColorPickerWidget.prefix.trim().isNotEmpty) {
           value = value.replaceFirst(widget.customColorPickerWidget.prefix, "");
@@ -93,7 +85,7 @@ class _CustomColorPickerWidgetViewState
             trailing: Text("Not supported value: $value"),
             onTap: () => colorPickerDialog(
               context,
-              _bloc!,
+              bloc,
               const Color.fromARGB(0, 0, 0, 0),
             ),
           );
@@ -118,22 +110,24 @@ class _CustomColorPickerWidgetViewState
           title: Text(_label, style: theme?.labelTheme?.textStyle),
           trailing:
               alpha == null || red == null || blue == null || green == null
-              ? Text("Currently only hex values are supported: ${state.value}")
+              ? Text(
+                  "Currently only hex values are supported: ${state.getValue(widget.customColorPickerWidget.dataPoint)}",
+                )
               : ColorIndicator(color: Color.fromARGB(alpha, red, green, blue)),
           onTap: () async {
             Color newColor = await colorPickerDialog(
               context,
-              _bloc!,
+              bloc,
               Color.fromARGB(alpha ?? 0, red ?? 0, green ?? 0, blue ?? 0),
             );
-            _bloc?.add(
-              DataPointValueUpdateRequest(
+            bloc.add(
+              DeviceControlRequested(
                 value:
                     widget.customColorPickerWidget.prefix +
                     (widget.customColorPickerWidget.alpha == true
                         ? newColor.hexAlpha
                         : newColor.hex),
-                oldValue: newColor.hex,
+                deviceId: widget.customColorPickerWidget.dataPoint!,
               ),
             );
           },
@@ -144,7 +138,7 @@ class _CustomColorPickerWidgetViewState
 
   Future<Color> colorPickerDialog(
     BuildContext context,
-    DataPointBloc bloc,
+    DeviceStateBloc bloc,
     Color selectedColor,
   ) async {
     return showColorPickerDialog(

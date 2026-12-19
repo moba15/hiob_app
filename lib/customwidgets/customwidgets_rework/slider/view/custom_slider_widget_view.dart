@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'dart:math' as math;
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:smart_home/shapes/sldier/custom_slider_thumb_value.dart';
 
@@ -16,62 +16,53 @@ class CustomSliderWidgetView extends StatefulWidget {
 }
 
 class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
-  DataPointBloc? bloc;
   late WidgetTheme? theme;
   double? _tmpValue;
   bool _currentlyChanging = false;
   @override
   void initState() {
-    if (widget.customSliderWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customSliderWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
     theme = widget.customSliderWidget.customTheme;
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant CustomSliderWidgetView oldWidget) {
-    setState(() {
-      bloc?.close();
-      if (widget.customSliderWidget.dataPoint != null) {
-        bloc = DataPointBloc(
-          widget.customSliderWidget.dataPoint!,
-          deviceService: context.read<DeviceServiceInterface>(),
-        );
-      }
-      theme = widget.customSliderWidget.customTheme;
-    });
     super.didUpdateWidget(oldWidget);
   }
 
   @override
   void dispose() {
-    bloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (bloc == null) {
-      return const Text("Error 404");
+    if (widget.customSliderWidget.dataPoint == null ||
+        widget.customSliderWidget.dataPoint!.isEmpty) {
+      return const Text("Data point is required");
     }
+
     if (widget.customSliderWidget.step <= 0) {
       return const Text("Step must be positive");
     }
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: bloc,
+    final bloc = context.read<DeviceStateBloc>();
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previous, current) =>
+          previous.getValue(widget.customSliderWidget.dataPoint) !=
+          current.getValue(widget.customSliderWidget.dataPoint),
       builder: (context, state) {
         double min = math.min(
           widget.customSliderWidget.min.toDouble(),
-          double.tryParse(state.value.toString()) ??
+          double.tryParse(
+                state.getValue(widget.customSliderWidget.dataPoint).toString(),
+              ) ??
               widget.customSliderWidget.min.toDouble(),
         );
         double max = math.max(
           widget.customSliderWidget.max.toDouble(),
-          double.tryParse(state.value.toString()) ??
+          double.tryParse(
+                state.getValue(widget.customSliderWidget.dataPoint),
+              ) ??
               widget.customSliderWidget.max.toDouble(),
         );
         int divisons =
@@ -106,8 +97,11 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
                         .customSliderWidget
                         .customSliderWidgetUpdateStrategy ==
                     CustomSliderWidgetUpdateStrategy.onFinish) {
-                  bloc?.add(
-                    DataPointValueUpdateRequest(value: value, oldValue: value),
+                  bloc.add(
+                    DeviceControlRequested(
+                      value: value,
+                      deviceId: widget.customSliderWidget.dataPoint!,
+                    ),
                   );
                 }
               },
@@ -116,8 +110,11 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
                         .customSliderWidget
                         .customSliderWidgetUpdateStrategy ==
                     CustomSliderWidgetUpdateStrategy.onChange) {
-                  bloc?.add(
-                    DataPointValueUpdateRequest(value: value, oldValue: value),
+                  bloc.add(
+                    DeviceControlRequested(
+                      value: value,
+                      deviceId: widget.customSliderWidget.dataPoint!,
+                    ),
                   );
                 } else {
                   setState(() {
@@ -125,8 +122,14 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
                   });
                 }
               },
-              label: (double.tryParse(state.value.toString()) ?? min)
-                  .toString(),
+              label:
+                  (double.tryParse(
+                            state
+                                .getValue(widget.customSliderWidget.dataPoint)
+                                .toString(),
+                          ) ??
+                          min)
+                      .toString(),
             ),
           ),
         );
@@ -134,8 +137,12 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
     );
   }
 
-  double _getSliderValue(DataPointState state, double min) {
-    double stateValue = (double.tryParse(state.value.toString()) ?? min);
+  double _getSliderValue(DeviceState state, double min) {
+    double stateValue =
+        (double.tryParse(
+          state.getValue(widget.customSliderWidget.dataPoint).toString(),
+        ) ??
+        min);
     if (_currentlyChanging) {
       return _tmpValue ?? stateValue;
     } else {

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table_widget.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 
 class CustomTableWidgetView extends StatefulWidget {
@@ -19,7 +19,6 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
   int? sortedColumn;
   late bool sortedAsc;
   late bool sort;
-  DataPointBloc? _bloc;
 
   @override
   void initState() {
@@ -27,12 +26,7 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
     if (sort) {
       sortedColumn = widget.customTableWidget.initalSortColumn;
     }
-    if (widget.customTableWidget.dataPoint != null) {
-      _bloc = DataPointBloc(
-        widget.customTableWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
+
     sortedAsc = widget.customTableWidget.sortAsc;
     super.initState();
   }
@@ -43,20 +37,13 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
     if (sort) {
       sortedColumn = widget.customTableWidget.initalSortColumn;
     }
-    _bloc?.close();
-    if (widget.customTableWidget.dataPoint != null) {
-      _bloc = DataPointBloc(
-        widget.customTableWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
+
     sortedAsc = widget.customTableWidget.sortAsc;
     super.didChangeDependencies();
   }
 
   @override
   void dispose() {
-    _bloc?.close();
     super.dispose();
   }
 
@@ -65,14 +52,18 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
     if (widget.customTableWidget.dataPoint == null) {
       return const ListTile(title: Text("Error 404: Device Not found"));
     }
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: _bloc,
+    final bloc = context.read<DeviceStateBloc>();
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previous, current) =>
+          previous.getValue(widget.customTableWidget.dataPoint) !=
+          current.getValue(widget.customTableWidget.dataPoint),
       builder: (c, state) {
         List<Map<String, dynamic>> data = [];
-        if (state.value is! String) {
+        final value = state.getValue(widget.customTableWidget.dataPoint);
+        if (value is! String) {
           return const Text("No valid data format");
         }
-        List<dynamic> raw = jsonDecode(state.value ?? "[]");
+        List<dynamic> raw = jsonDecode(value ?? "[]");
         for (Map m in raw) {
           data.add(Map.from(m));
         }

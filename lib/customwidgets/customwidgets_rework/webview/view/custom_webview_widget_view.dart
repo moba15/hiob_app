@@ -5,9 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
-import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 class CustomWebViewWidgetView extends StatefulWidget {
@@ -21,7 +20,7 @@ class CustomWebViewWidgetView extends StatefulWidget {
 
 class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
   InAppWebViewController? _webViewController;
-  DataPointBloc? bloc;
+
   bool image = false;
   late String? url;
   late InAppWebViewSettings? _webViewSettings;
@@ -47,12 +46,7 @@ class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
       disableHorizontalScroll: !widget.customWebViewWidget.enableInlineScroll,
       mediaPlaybackRequiresUserGesture: false,
     );
-    if (widget.customWebViewWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customWebViewWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
+
     /*  if (widget.customWebViewWidget.dataPoint != null) {
       if (widget.customWebViewWidget.dataPoint!.value == null) {
         _webViewController = WebViewController()
@@ -123,12 +117,7 @@ class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
     _webViewController?.loadUrl(
       urlRequest: URLRequest(url: WebUri(url ?? "https://google.de")),
     );
-    if (widget.customWebViewWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customWebViewWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
+
     super.didUpdateWidget(oldWidget);
   }
 
@@ -147,13 +136,16 @@ class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
         ),
       );
     }
-    if (bloc != null) {
-      return BlocBuilder<DataPointBloc, DataPointState>(
-        bloc: bloc!,
+    if (widget.customWebViewWidget.dataPoint != null) {
+      return BlocBuilder<DeviceStateBloc, DeviceState>(
+        buildWhen: (previous, current) =>
+            previous.getValue(widget.customWebViewWidget.dataPoint) !=
+            current.getValue(widget.customWebViewWidget.dataPoint),
         builder: (context, state) {
-          String url = state.value == null
-              ? (state.value?.toString() ?? "https://google.de")
-              : state.value.toString();
+          dynamic value = state.getValue(widget.customWebViewWidget.dataPoint);
+          String url = value == null
+              ? (value?.toString() ?? "https://google.de")
+              : value.toString();
           if (url.isNotEmpty &&
               (url.startsWith("https://") || url.startsWith("http://"))) {
           } else {
