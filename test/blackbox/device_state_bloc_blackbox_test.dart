@@ -101,19 +101,22 @@ void main() {
     // Why:  PLAN Phase 2.2 replaces O(M) deep map equality with O(1) sequence
     //       checks so BlocSelector always re-evaluates its O(1) key lookup on
     //       each emission without scanning the entire device state map.
-    test('DSB-04: O(1) sequence-only equality and copyWith increments sequence', () {
-      const s1 = DeviceState(values: {'a': 1}, updateSequence: 5);
-      const s2 = DeviceState(values: {'b': 999}, updateSequence: 5);
-      const s3 = DeviceState(values: {'a': 1}, updateSequence: 6);
+    test(
+      'DSB-04: O(1) sequence-only equality and copyWith increments sequence',
+      () {
+        const s1 = DeviceState(values: {'a': 1}, updateSequence: 5);
+        const s2 = DeviceState(values: {'b': 999}, updateSequence: 5);
+        const s3 = DeviceState(values: {'a': 1}, updateSequence: 6);
 
-      expect(s1, equals(s2));
-      expect(s1, isNot(equals(s3)));
+        expect(s1, equals(s2));
+        expect(s1, isNot(equals(s3)));
 
-      final next = s1.copyWith(values: {'a': 2});
-      expect(next.updateSequence, equals(6));
-      expect(next.getValue('a'), equals(2));
-      expect(next, isNot(equals(s1)));
-    });
+        final next = s1.copyWith(values: {'a': 2});
+        expect(next.updateSequence, equals(6));
+        expect(next.getValue('a'), equals(2));
+        expect(next, isNot(equals(s1)));
+      },
+    );
   });
 
   group('DeviceStateBloc (Blackbox - PLAN Phase 2.1, 2.2, 2.4 & §3.1)', () {
@@ -132,32 +135,38 @@ void main() {
     // Why:  PLAN Phase 2.2 requires initial cache seeding so widgets display
     //       known values immediately, while copying prevents external map
     //       mutations from silently corrupting BLoC state.
-    test('DSB-01: seeds initial state defensively from service.currentValuesMap', () async {
-      final bloc = DeviceStateBloc(deviceService: service);
-      addTearDown(bloc.close);
+    test(
+      'DSB-01: seeds initial state defensively from service.currentValuesMap',
+      () async {
+        final bloc = DeviceStateBloc(deviceService: service);
+        addTearDown(bloc.close);
 
-      expect(bloc.state.updateSequence, 0);
-      expect(bloc.state.values, {'a': 1, 'b': 'on'});
+        expect(bloc.state.updateSequence, 0);
+        expect(bloc.state.values, {'a': 1, 'b': 'on'});
 
-      service.backingValues['a'] = 999;
-      service.backingValues['injected'] = true;
-      expect(bloc.state.getValue('a'), 1);
-      expect(bloc.state.getValue('injected'), isNull);
-    });
+        service.backingValues['a'] = 999;
+        service.backingValues['injected'] = true;
+        expect(bloc.state.getValue('a'), 1);
+        expect(bloc.state.getValue('injected'), isNull);
+      },
+    );
 
     // What: Verifies explicit initialValues overrides deviceService.currentValuesMap.
     // Why:  PLAN §3.1/2.2 provides initialValues for deterministic seeding
     //       (such as preview/simulator scopes and isolated tests).
-    test('DSB-02: explicit initialValues overrides service.currentValuesMap', () async {
-      final bloc = DeviceStateBloc(
-        deviceService: service,
-        initialValues: const {'x': 42},
-      );
-      addTearDown(bloc.close);
+    test(
+      'DSB-02: explicit initialValues overrides service.currentValuesMap',
+      () async {
+        final bloc = DeviceStateBloc(
+          deviceService: service,
+          initialValues: const {'x': 42},
+        );
+        addTearDown(bloc.close);
 
-      expect(bloc.state.values, {'x': 42});
-      expect(bloc.state.getValue('a'), isNull);
-    });
+        expect(bloc.state.values, {'x': 42});
+        expect(bloc.state.getValue('a'), isNull);
+      },
+    );
 
     // What: Verifies a 100-entry map pushed to objectBatchValueStream produces
     //       exactly 1 DeviceState emission containing all 100 values.
@@ -176,7 +185,11 @@ void main() {
             .having((s) => s.updateSequence, 'updateSequence', 1)
             .having((s) => s.getValue('dp.0'), 'dp.0', 0)
             .having((s) => s.getValue('dp.99'), 'dp.99', 99)
-            .having((s) => s.values.length, 'total keys (2 initial + 100)', 102),
+            .having(
+              (s) => s.values.length,
+              'total keys (2 initial + 100)',
+              102,
+            ),
       ],
     );
 
@@ -214,37 +227,42 @@ void main() {
     //       immediately BEFORE controllDevice resolves, and keeps it on success.
     // Why:  PLAN Phase 2.2/2.4 specifies optimistic UI control so toggles and
     //       sliders respond instantaneously without waiting for network RTT.
-    test('DSB-09: optimistic control emits immediately before RPC resolves and keeps state on success', () async {
-      final rpcCompleter = Completer<bool>();
-      service.onControl = (_, _) => rpcCompleter.future;
+    test(
+      'DSB-09: optimistic control emits immediately before RPC resolves and keeps state on success',
+      () async {
+        final rpcCompleter = Completer<bool>();
+        service.onControl = (_, _) => rpcCompleter.future;
 
-      final bloc = DeviceStateBloc(
-        deviceService: service,
-        initialValues: const {'light.1': false},
-      );
-      addTearDown(bloc.close);
+        final bloc = DeviceStateBloc(
+          deviceService: service,
+          initialValues: const {'light.1': false},
+        );
+        addTearDown(bloc.close);
 
-      final emitted = <DeviceState>[];
-      final sub = bloc.stream.listen(emitted.add);
-      addTearDown(sub.cancel);
+        final emitted = <DeviceState>[];
+        final sub = bloc.stream.listen(emitted.add);
+        addTearDown(sub.cancel);
 
-      bloc.add(const DeviceControlRequested(deviceId: 'light.1', value: true));
-      await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const DeviceControlRequested(deviceId: 'light.1', value: true),
+        );
+        await Future<void>.delayed(Duration.zero);
 
-      // Optimistic state must already be emitted while RPC is still pending
-      expect(emitted, hasLength(1));
-      expect(bloc.state.getValue('light.1'), isTrue);
-      expect(service.controlCalls, hasLength(1));
-      expect(service.controlCalls.single.deviceId, 'light.1');
-      expect(service.controlCalls.single.value, isTrue);
+        // Optimistic state must already be emitted while RPC is still pending
+        expect(emitted, hasLength(1));
+        expect(bloc.state.getValue('light.1'), isTrue);
+        expect(service.controlCalls, hasLength(1));
+        expect(service.controlCalls.single.deviceId, 'light.1');
+        expect(service.controlCalls.single.value, isTrue);
 
-      // Completing with true must not emit any rollback state
-      rpcCompleter.complete(true);
-      await Future<void>.delayed(Duration.zero);
+        // Completing with true must not emit any rollback state
+        rpcCompleter.complete(true);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(emitted, hasLength(1));
-      expect(bloc.state.getValue('light.1'), isTrue);
-    });
+        expect(emitted, hasLength(1));
+        expect(bloc.state.getValue('light.1'), isTrue);
+      },
+    );
 
     // What: Verifies string inputs with comma or dot decimals (including
     //       negative values) are normalized to double for both state and RPC.
@@ -252,10 +270,8 @@ void main() {
     //       German locale keyboards entering "21,5" or "-12,5" from README 0.0.706).
     blocTest<DeviceStateBloc, DeviceState>(
       'DSB-10: normalizes comma-decimal and numeric strings to double',
-      build: () => DeviceStateBloc(
-        deviceService: service,
-        initialValues: const {},
-      ),
+      build: () =>
+          DeviceStateBloc(deviceService: service, initialValues: const {}),
       act: (bloc) {
         bloc
           ..add(const DeviceControlRequested(deviceId: 'd1', value: '21,5'))
@@ -282,10 +298,8 @@ void main() {
     //       color hex codes, boolean toggles, text inputs, or null commands.
     blocTest<DeviceStateBloc, DeviceState>(
       'DSB-11: preserves non-numeric strings and non-string primitives unmodified',
-      build: () => DeviceStateBloc(
-        deviceService: service,
-        initialValues: const {},
-      ),
+      build: () =>
+          DeviceStateBloc(deviceService: service, initialValues: const {}),
       act: (bloc) {
         bloc
           ..add(const DeviceControlRequested(deviceId: 's1', value: 'hello'))
@@ -294,7 +308,9 @@ void main() {
           ..add(const DeviceControlRequested(deviceId: 's4', value: '1,2,3'))
           ..add(const DeviceControlRequested(deviceId: 'b1', value: true))
           ..add(const DeviceControlRequested(deviceId: 'i1', value: 10))
-          ..add(const DeviceControlRequested<dynamic>(deviceId: 'n1', value: null));
+          ..add(
+            const DeviceControlRequested<dynamic>(deviceId: 'n1', value: null),
+          );
       },
       verify: (bloc) {
         expect(bloc.state.getValue('s1'), 'hello');
@@ -359,14 +375,19 @@ void main() {
           initialValues: const {'dimmer': 50},
         );
       },
-      act: (bloc) => bloc.add(
-        const DeviceControlRequested(deviceId: 'dimmer', value: 80),
-      ),
+      act: (bloc) =>
+          bloc.add(const DeviceControlRequested(deviceId: 'dimmer', value: 80)),
       expect: () => [
-        isA<DeviceState>()
-            .having((s) => s.getValue('dimmer'), 'optimistic', 80),
-        isA<DeviceState>()
-            .having((s) => s.getValue('dimmer'), 'rolled back', 50),
+        isA<DeviceState>().having(
+          (s) => s.getValue('dimmer'),
+          'optimistic',
+          80,
+        ),
+        isA<DeviceState>().having(
+          (s) => s.getValue('dimmer'),
+          'rolled back',
+          50,
+        ),
       ],
     );
 
@@ -378,17 +399,17 @@ void main() {
       'DSB-14: rolls back to null when key did not previously exist',
       build: () {
         service.onControl = (_, _) async => false;
-        return DeviceStateBloc(
-          deviceService: service,
-          initialValues: const {},
-        );
+        return DeviceStateBloc(deviceService: service, initialValues: const {});
       },
-      act: (bloc) => bloc.add(
-        const DeviceControlRequested(deviceId: 'new.dp', value: 1),
-      ),
+      act: (bloc) =>
+          bloc.add(const DeviceControlRequested(deviceId: 'new.dp', value: 1)),
       expect: () => [
         isA<DeviceState>().having((s) => s.getValue('new.dp'), 'optimistic', 1),
-        isA<DeviceState>().having((s) => s.getValue('new.dp'), 'rolled back', isNull),
+        isA<DeviceState>().having(
+          (s) => s.getValue('new.dp'),
+          'rolled back',
+          isNull,
+        ),
       ],
     );
 
@@ -396,58 +417,66 @@ void main() {
     //       concurrent batch update to key 'b' that arrived while 'a' was in flight.
     // Why:  Restoring an old snapshot of the entire map instead of rolling back
     //       only the failed key would silently discard live updates for other devices.
-    test('DSB-15: rollback preserves concurrent batch updates to other keys', () async {
-      final completer = Completer<bool>();
-      service.onControl = (_, _) => completer.future;
+    test(
+      'DSB-15: rollback preserves concurrent batch updates to other keys',
+      () async {
+        final completer = Completer<bool>();
+        service.onControl = (_, _) => completer.future;
 
-      final bloc = DeviceStateBloc(
-        deviceService: service,
-        initialValues: const {'a': 1, 'b': 2},
-      );
-      addTearDown(bloc.close);
+        final bloc = DeviceStateBloc(
+          deviceService: service,
+          initialValues: const {'a': 1, 'b': 2},
+        );
+        addTearDown(bloc.close);
 
-      bloc.add(const DeviceControlRequested(deviceId: 'a', value: 100));
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.getValue('a'), 100);
+        bloc.add(const DeviceControlRequested(deviceId: 'a', value: 100));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.getValue('a'), 100);
 
-      service.batchController.add(const {'b': 99});
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.getValue('b'), 99);
+        service.batchController.add(const {'b': 99});
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.getValue('b'), 99);
 
-      completer.complete(false);
-      await Future<void>.delayed(Duration.zero);
+        completer.complete(false);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.getValue('a'), 1);
-      expect(bloc.state.getValue('b'), 99);
-    });
+        expect(bloc.state.getValue('a'), 1);
+        expect(bloc.state.getValue('b'), 99);
+      },
+    );
 
     // What: Verifies isPreviewMode ignores backend streams, supports local
     //       DeviceValuesBatchUpdated, and updates locally on DeviceControlRequested
     //       without ever calling controllDevice.
     // Why:  PLAN Phase 2.2/2.4 requires sandboxed preview mode so template
     //       previews can simulate interactions without sending real hardware RPCs.
-    test('DSB-16: preview mode ignores service streams and never dispatches RPCs', () async {
-      final bloc = DeviceStateBloc(
-        deviceService: service,
-        isPreviewMode: true,
-        initialValues: const {'sim.1': 10},
-      );
-      addTearDown(bloc.close);
+    test(
+      'DSB-16: preview mode ignores service streams and never dispatches RPCs',
+      () async {
+        final bloc = DeviceStateBloc(
+          deviceService: service,
+          isPreviewMode: true,
+          initialValues: const {'sim.1': 10},
+        );
+        addTearDown(bloc.close);
 
-      service.batchController.add(const {'sim.1': 999, 'live.1': true});
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.getValue('sim.1'), 10);
-      expect(bloc.state.getValue('live.1'), isNull);
+        service.batchController.add(const {'sim.1': 999, 'live.1': true});
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.getValue('sim.1'), 10);
+        expect(bloc.state.getValue('live.1'), isNull);
 
-      bloc.add(const DeviceValuesBatchUpdated({'sim.2': 'ok'}));
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.getValue('sim.2'), 'ok');
+        bloc.add(const DeviceValuesBatchUpdated({'sim.2': 'ok'}));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.getValue('sim.2'), 'ok');
 
-      bloc.add(const DeviceControlRequested(deviceId: 'sim.1', value: '22,5'));
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.getValue('sim.1'), 22.5);
-      expect(service.controlCalls, isEmpty);
-    });
+        bloc.add(
+          const DeviceControlRequested(deviceId: 'sim.1', value: '22,5'),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.getValue('sim.1'), 22.5);
+        expect(service.controlCalls, isEmpty);
+      },
+    );
 
     // What: Verifies closing DeviceStateBloc cancels its subscription to
     //       deviceService.objectBatchValueStream.
