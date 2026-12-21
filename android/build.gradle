@@ -2,16 +2,42 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url "https://maven.pkg.jetbrains.space/kotlin/p/kotlin/public" }
     }
 }
 
-rootProject.buildDir = '../build'
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
+rootProject.layout.buildDirectory.value(newBuildDir)
+
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    def newSubprojectBuildDir = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
+}
+subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// Workaround for AGP 9 + android.builtInKotlin=false:
+// Plugins that conditionally skip applying kotlin-android on AGP >= 9 are
+// misdetected by Flutter's static KGP check as already applying KGP, leaving
+// their Kotlin sources uncompiled.
+subprojects { subproject ->
+    if (subproject.name in ['file_picker', 'workmanager_android']) {
+        subproject.pluginManager.withPlugin('com.android.library') {
+            if (!subproject.pluginManager.hasPlugin('org.jetbrains.kotlin.android')) {
+                subproject.pluginManager.apply('org.jetbrains.kotlin.android')
+            }
+        }
+        subproject.pluginManager.withPlugin('org.jetbrains.kotlin.android') {
+            subproject.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                compilerOptions.jvmTarget.set(subproject.provider {
+                    def targetCompat = subproject.extensions.getByName('android').compileOptions.targetCompatibility.toString()
+                    org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(targetCompat)
+                })
+            }
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
