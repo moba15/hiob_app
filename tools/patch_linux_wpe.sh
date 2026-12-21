@@ -54,6 +54,58 @@ if ! grep -q "HIOB_WPE_HAS_DISABLE_ANIMATIONS" "$CMAKE_FILE"; then
   mv "$tmp_file" "$CMAKE_FILE"
 fi
 
+if ! grep -q "HIOB_WPE_HAS_GET_THEME_COLOR" "$CMAKE_FILE"; then
+  tmp_file="$(mktemp)"
+  awk '
+    { print }
+    $0 == "include(flutter/generated_plugins.cmake)" {
+      print ""
+      print "# WPE WebKit < 2.50 (e.g. Debian Trixie 2.48.x) does not provide"
+      print "# webkit_web_view_get_theme_color(). Provide a compile-time stub for"
+      print "# flutter_inappwebview_linux when building against older WPE WebKit headers."
+      print "if(TARGET flutter_inappwebview_linux_plugin)"
+      print "  pkg_check_modules(HIOB_WPE_WEBKIT QUIET wpe-webkit-2.0)"
+      print "  if(NOT HIOB_WPE_WEBKIT_FOUND)"
+      print "    pkg_check_modules(HIOB_WPE_WEBKIT QUIET wpe-webkit-1.1)"
+      print "  endif()"
+      print "  if(NOT HIOB_WPE_WEBKIT_FOUND)"
+      print "    pkg_check_modules(HIOB_WPE_WEBKIT QUIET wpe-webkit-1.0)"
+      print "  endif()"
+      print "  if(HIOB_WPE_WEBKIT_FOUND)"
+      print "    include(CheckCXXSourceCompiles)"
+      print "    set(CMAKE_REQUIRED_INCLUDES ${HIOB_WPE_WEBKIT_INCLUDE_DIRS})"
+      print "    check_cxx_source_compiles(\""
+      print "      #include <wpe/webkit.h>"
+      print "      int main() {"
+      print "        (void)sizeof(&webkit_web_view_get_theme_color);"
+      print "        return 0;"
+      print "      }"
+      print "    \" HIOB_WPE_HAS_GET_THEME_COLOR)"
+      print "    if(NOT HIOB_WPE_HAS_GET_THEME_COLOR)"
+      print "      set(HIOB_WPE_COMPAT_HEADER \"${CMAKE_CURRENT_BINARY_DIR}/hiob_wpe_compat.h\")"
+      print "      file(WRITE \"${HIOB_WPE_COMPAT_HEADER}\""
+      print "        \"#ifndef HIOB_WPE_COMPAT_H\\n\""
+      print "        \"#define HIOB_WPE_COMPAT_H\\n\""
+      print "        \"static inline int hiob_webkit_web_view_get_theme_color_stub(const void* view, void* color) {\\n\""
+      print "        \"  (void)view;\\n\""
+      print "        \"  (void)color;\\n\""
+      print "        \"  return 0;\\n\""
+      print "        \"}\\n\""
+      print "        \"#define webkit_web_view_get_theme_color(view, color) hiob_webkit_web_view_get_theme_color_stub((view), (color))\\n\""
+      print "        \"#endif\\n\""
+      print "      )"
+      print "      target_compile_options(flutter_inappwebview_linux_plugin PRIVATE"
+      print "        -include \"${HIOB_WPE_COMPAT_HEADER}\""
+      print "      )"
+      print "    endif()"
+      print "    unset(CMAKE_REQUIRED_INCLUDES)"
+      print "  endif()"
+      print "endif()"
+    }
+  ' "$CMAKE_FILE" > "$tmp_file"
+  mv "$tmp_file" "$CMAKE_FILE"
+fi
+
 if ! grep -q "create_wpe_lib_symlinks" "$CMAKE_FILE"; then
   tmp_file="$(mktemp)"
   awk '
