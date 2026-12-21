@@ -52,29 +52,35 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
       },
 
       builder: (context, state) {
-        dynamic value = state.getValue(widget.customValueWidget.dataPoint);
-        String stringValue = value.toString();
+        final dynamic rawValue = state.getValue(
+          widget.customValueWidget.dataPoint,
+        );
+        String displayValue = rawValue.toString();
         if (widget.customValueWidget.valueMapper.containsKey(
-          stringValue.trim(),
+          displayValue.trim(),
         )) {
-          value = widget.customValueWidget.valueMapper[stringValue.trim()]
+          displayValue = widget
+              .customValueWidget
+              .valueMapper[displayValue.trim()]
               .toString();
         } else {
-          if (value is double) {
-            value = (value as double).toStringAsFixed(
+          if (rawValue is double) {
+            displayValue = rawValue.toStringAsFixed(
               widget.customValueWidget.round,
             );
           } else {
-            double? parse = double.tryParse(value.toString());
+            final double? parse = double.tryParse(displayValue);
             if (parse != null) {
-              value = parse.toStringAsFixed(widget.customValueWidget.round);
+              displayValue = parse.toStringAsFixed(
+                widget.customValueWidget.round,
+              );
             }
           }
         }
 
-        value =
+        displayValue =
             (widget.customValueWidget.prefix ?? "") +
-            value +
+            displayValue +
             (widget.customValueWidget.suffix ?? "");
         return ListTile(
           visualDensity: VisualDensity.compact,
@@ -111,16 +117,16 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
             ],
           ),
           //subtitle: dataPoint.device?.getDeviceStatus() != DeviceStatus.ready ? const  Text("U/A", style: TextStyle(color: Colors.red),) : null,
-          trailing: value is double
+          trailing: rawValue is double
               ? Text(
-                  value.toString(),
+                  displayValue,
                   style: const TextStyle(fontSize: 16),
                   overflow: TextOverflow.fade,
                 )
               : Container(
                   constraints: const BoxConstraints(maxWidth: 200),
                   child: Text(
-                    value.toString(),
+                    displayValue,
                     style: const TextStyle(fontSize: 16),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 2,
@@ -173,9 +179,10 @@ class _ValueDialog extends StatelessWidget {
       ],
       title: Text(title),
       content: Text(
-        context.read<DeviceServiceInterface>().getDeviceValue(
-              device: DeviceInterface(id: dataPointId),
-            ) ??
+        context
+                .read<DeviceServiceInterface>()
+                .getDeviceValue(device: DeviceInterface(id: dataPointId))
+                ?.toString() ??
             "No value found",
         style: const TextStyle(fontSize: 17),
       ),
