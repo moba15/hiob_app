@@ -29,6 +29,7 @@ build-android-apk-prod:
 build-linux:
 	flutter config --enable-linux-desktop
 	@if [ ! -d linux ]; then flutter create --platforms=linux .; fi
+	bash tools/patch_linux_wpe.sh linux/CMakeLists.txt
 	flutter build linux --release $(BUILD_ARGS)
 
 build-windows:
