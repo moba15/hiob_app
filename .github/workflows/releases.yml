@@ -13,15 +13,12 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+-**"
   pull_request: {}
 env:
-  FLUTTER_VERSION: 3.44.8
+  FLUTTER_VERSION: 3.50.3
 jobs:
   check-format:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-java@v1
-        with:
-          java-version: '21.x'
+      - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -29,16 +26,28 @@ jobs:
           cache: true
       - name: Check format
         run: make format-check
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Run tests
+        run: make test
   build-appbundle:
     runs-on: ubuntu-22.04
     strategy:
       matrix:
         flavor: [prod, dev]
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-java@v1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          java-version: '21.x'
+          distribution: 'temurin'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -77,10 +86,11 @@ jobs:
       matrix:
         flavor: [prod, dev]
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-java@v1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          java-version: '21.x'
+          distribution: 'temurin'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -120,10 +130,39 @@ jobs:
           - arch: x64
             runner: ubuntu-22.04
     runs-on: ${{ matrix.runner }}
+    container:
+      image: debian:trixie
     steps:
-      - uses: actions/checkout@v1
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-0 libblkid1 liblzma5 ninja-build libgtk-3-dev libsecret-1-dev pkg-config libjsoncpp-dev
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update && apt-get install -y \
+            ca-certificates \
+            curl \
+            file \
+            git \
+            jq \
+            unzip \
+            xz-utils \
+            zstd \
+            make \
+            build-essential \
+            clang \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libblkid-dev \
+            liblzma-dev \
+            libsecret-1-dev \
+            libjsoncpp-dev \
+            libepoxy-dev \
+            libwayland-dev \
+            libwpe-1.0-dev \
+            libwpebackend-fdo-1.0-dev \
+            libwpewebkit-2.0-dev
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
       - name: Setup Flutter (manual for arm64)
         if: matrix.arch == 'arm64'
         run: |
@@ -155,14 +194,13 @@ jobs:
             runner: windows-latest
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - uses: actions/checkout@v2
-      - uses: actions/setup-dotnet@v1
+      - uses: actions/setup-dotnet@v4
       - name: Build windows
         run: make build-windows
       - uses: actions/upload-artifact@v4
@@ -172,12 +210,12 @@ jobs:
           compression-level: 6
   github-release:
     runs-on: ubuntu-22.04
-    needs: [build-linux, build-windows, build-apk, check-format]
+    needs: [build-linux, build-windows, build-apk, check-format, test]
     if: github.event_name == 'push' && contains(github.ref, 'refs/tags/')
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: linux-release-*
