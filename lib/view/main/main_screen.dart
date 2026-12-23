@@ -141,6 +141,7 @@ class MainView extends StatelessWidget {
               final useBottomTabBar = generalRepository.useBottomTabBar;
 
               return DefaultTabController(
+                key: ValueKey(state.screens.length),
                 length: state.screens.length,
                 child: Builder(
                   builder: (context) {
@@ -272,41 +273,47 @@ class MainViewBarTitle extends StatefulWidget {
 }
 
 class _MainViewBarTitleState extends State<MainViewBarTitle> {
-  late StreamController<int> tabStreamController;
-  late TabController _tabController;
-  bool listend = false;
-  int index = 0;
+  TabController? _tabController;
+  int _index = 0;
+
   @override
-  void initState() {
-    super.initState();
-    Future.delayed(Duration.zero, () {});
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final newController = DefaultTabController.of(context);
+    if (!identical(_tabController, newController)) {
+      _tabController?.removeListener(_onTabChanged);
+      _tabController = newController;
+      _index = newController.index;
+      _tabController!.addListener(_onTabChanged);
+    }
   }
 
   @override
   void dispose() {
-    listend = false;
-    _tabController.removeListener(listen);
-
+    _tabController?.removeListener(_onTabChanged);
+    _tabController = null;
     super.dispose();
   }
 
-  listen() {
-    setState(() {
-      index = _tabController.index;
-    });
+  void _onTabChanged() {
+    if (!mounted) {
+      return;
+    }
+    final newIndex = _tabController?.index ?? 0;
+    if (_index != newIndex) {
+      setState(() {
+        _index = newIndex;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    _tabController = DefaultTabController.of(context);
-    _tabController.addListener(listen);
-
-    listend = true;
-
     if (widget.screens.isEmpty) {
       return const Text("Empty");
     }
-    return Text(widget.screens[index].name);
+    final safeIndex = _index.clamp(0, widget.screens.length - 1);
+    return Text(widget.screens[safeIndex].name);
   }
 }
 

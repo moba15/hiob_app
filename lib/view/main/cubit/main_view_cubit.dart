@@ -25,9 +25,14 @@ class MainViewCubit extends Cubit<MainViewState> {
        _screenManager = screenManager,
        _customWidgetManager = customWidgetManager,
        super(
-         MainViewStateInitial(
-           connectionStatus: connectionService.getConnectionStatus(),
-         ),
+         screenManager.loaded
+             ? MainViewStateLoaded(
+                 screens: screenManager.screens,
+                 connectionStatus: connectionService.getConnectionStatus(),
+               )
+             : MainViewStateInitial(
+                 connectionStatus: connectionService.getConnectionStatus(),
+               ),
        ) {
     _fetchList();
   }

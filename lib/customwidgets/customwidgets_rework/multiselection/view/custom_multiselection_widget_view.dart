@@ -79,6 +79,7 @@ class _CustomMultiselectionWidgetViewState
       items.add(selected);
     }
     return DropdownButtonFormField<String>(
+      isExpanded: true,
       initialValue: selected,
       onChanged: (newValue) {
         String value = "";
@@ -95,7 +96,10 @@ class _CustomMultiselectionWidgetViewState
         );
       },
       items: items.map((e) {
-        return DropdownMenuItem<String>(value: e, child: Text(e));
+        return DropdownMenuItem<String>(
+          value: e,
+          child: Text(e, overflow: TextOverflow.ellipsis),
+        );
       }).toList(),
     );
   }
