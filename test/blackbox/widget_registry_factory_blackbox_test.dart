@@ -799,11 +799,7 @@ void main() {
           expect(restoredWidgets[0], isA<CustomSwitchWidget>());
           expect(restoredWidgets[1], isA<CustomSliderWidget>());
           expect(restoredWidgets[2], isA<CustomMultiselectionWidget>());
-          expect(restoredWidgets.map((w) => w.id).toList(), [
-            'c1',
-            'c2',
-            'c3',
-          ]);
+          expect(restoredWidgets.map((w) => w.id).toList(), ['c1', 'c2', 'c3']);
           expect(
             restored.getDependentDataPoints(),
             containsAll(['dp.sw', 'dp.sl', 'dp.ms']),

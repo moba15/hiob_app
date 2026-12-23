@@ -132,10 +132,7 @@ void main() {
         equals([const PopupmenuEntry.reference('global-val-1')]),
       );
       expect(find.text('Living Room Temp'), findsOneWidget);
-      expect(
-        find.text('${WidgetType.valueNew.name} • Linked'),
-        findsOneWidget,
-      );
+      expect(find.text('${WidgetType.valueNew.name} • Linked'), findsOneWidget);
       expect(find.byIcon(Icons.link), findsNWidgets(2));
 
       // Tapping Link Existing Widget again should report no other widgets left

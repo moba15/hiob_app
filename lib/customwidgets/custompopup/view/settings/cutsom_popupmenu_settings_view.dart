@@ -199,8 +199,7 @@ class _CustomPopupmenuSettingsViewState
     final excludedTemplates = customWidgetManager.templates
         .where(
           (t) =>
-              t.id == widget.customWidget.id ||
-              alreadyLinkedIds.contains(t.id),
+              t.id == widget.customWidget.id || alreadyLinkedIds.contains(t.id),
         )
         .toList();
 

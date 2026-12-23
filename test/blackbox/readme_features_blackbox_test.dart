@@ -90,11 +90,7 @@ void main() {
             clonedMulti.selections['b'] = 'B';
             clonedMulti.customPopupmenu?.entries.add(
               PopupmenuEntry.widget(
-                CustomButtonWidget(
-                  id: 'pb2',
-                  name: 'Pop2',
-                  dataPoint: 'dp.p2',
-                ),
+                CustomButtonWidget(id: 'pb2', name: 'Pop2', dataPoint: 'dp.p2'),
               ),
             );
             expect(
@@ -498,16 +494,18 @@ void main() {
         );
 
         popup.reorder(0, 3);
-        expect(
-          popup.entries.map((e) => e.resolveWidget(null)?.id).toList(),
-          ['p2', 'p3', 'p1'],
-        );
+        expect(popup.entries.map((e) => e.resolveWidget(null)?.id).toList(), [
+          'p2',
+          'p3',
+          'p1',
+        ]);
 
         popup.reorder(2, 0);
-        expect(
-          popup.entries.map((e) => e.resolveWidget(null)?.id).toList(),
-          ['p1', 'p2', 'p3'],
-        );
+        expect(popup.entries.map((e) => e.resolveWidget(null)?.id).toList(), [
+          'p1',
+          'p2',
+          'p3',
+        ]);
       });
 
       // What: Verifies Screen.reorderWidgetTemplates updates widget order and

@@ -201,45 +201,42 @@ void main() {
       },
     );
 
-    test(
-      'handles diamond shared references without duplicating traversal',
-      () {
-        final shared = CustomValueWidget(
-          id: 'shared',
-          name: 'Shared',
-          dataPoint: 'dp.shared',
-        );
-        final branchA = CustomSwitchWidget(
-          id: 'branch-a',
-          name: 'Branch A',
-          dataPoint: 'dp.a',
-          customPopupmenu: CustomPopupmenu(
-            entries: [const PopupmenuEntry.reference('shared')],
-          ),
-        );
-        final branchB = CustomSwitchWidget(
-          id: 'branch-b',
-          name: 'Branch B',
-          dataPoint: 'dp.b',
-          customPopupmenu: CustomPopupmenu(
-            entries: [const PopupmenuEntry.reference('shared')],
-          ),
-        );
-        customWidgetRepository.templates.addAll([shared, branchA, branchB]);
+    test('handles diamond shared references without duplicating traversal', () {
+      final shared = CustomValueWidget(
+        id: 'shared',
+        name: 'Shared',
+        dataPoint: 'dp.shared',
+      );
+      final branchA = CustomSwitchWidget(
+        id: 'branch-a',
+        name: 'Branch A',
+        dataPoint: 'dp.a',
+        customPopupmenu: CustomPopupmenu(
+          entries: [const PopupmenuEntry.reference('shared')],
+        ),
+      );
+      final branchB = CustomSwitchWidget(
+        id: 'branch-b',
+        name: 'Branch B',
+        dataPoint: 'dp.b',
+        customPopupmenu: CustomPopupmenu(
+          entries: [const PopupmenuEntry.reference('shared')],
+        ),
+      );
+      customWidgetRepository.templates.addAll([shared, branchA, branchB]);
 
-        final popup = CustomPopupmenu(
-          entries: [
-            const PopupmenuEntry.reference('branch-a'),
-            const PopupmenuEntry.reference('branch-b'),
-          ],
-        );
+      final popup = CustomPopupmenu(
+        entries: [
+          const PopupmenuEntry.reference('branch-a'),
+          const PopupmenuEntry.reference('branch-b'),
+        ],
+      );
 
-        expect(
-          popup.getDependentDataPoints(repository: customWidgetRepository),
-          equals(['dp.a', 'dp.shared', 'dp.b']),
-        );
-      },
-    );
+      expect(
+        popup.getDependentDataPoints(repository: customWidgetRepository),
+        equals(['dp.a', 'dp.shared', 'dp.b']),
+      );
+    });
   });
 
   group('Cycle protection', () {
@@ -467,11 +464,7 @@ void main() {
 
   group('CustomPopupmenu reorder, clone, and JSON', () {
     test('reorder reorders mixed inline and reference entries', () {
-      final inlineA = CustomSwitchWidget(
-        id: 'a',
-        name: 'A',
-        dataPoint: 'dp.a',
-      );
+      final inlineA = CustomSwitchWidget(id: 'a', name: 'A', dataPoint: 'dp.a');
       final popup = CustomPopupmenu(
         entries: [
           PopupmenuEntry.widget(inlineA),
@@ -515,7 +508,10 @@ void main() {
       clonedInline!.name = 'Mutated';
       expect(inlineWidget.name, equals('Original'));
 
-      expect(cloned.entries[1], equals(const PopupmenuEntry.reference('global-ref')));
+      expect(
+        cloned.entries[1],
+        equals(const PopupmenuEntry.reference('global-ref')),
+      );
     });
 
     test('JSON round-trip preserves order of inline and reference entries', () {
@@ -531,8 +527,8 @@ void main() {
         ],
       );
 
-      final decoded = jsonDecode(jsonEncode(popup.toJson()))
-          as Map<String, dynamic>;
+      final decoded =
+          jsonDecode(jsonEncode(popup.toJson())) as Map<String, dynamic>;
       final restored = CustomPopupmenu.fromJson(decoded);
 
       expect(restored.entries, hasLength(3));

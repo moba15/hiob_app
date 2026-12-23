@@ -225,7 +225,8 @@ class ScreenRepository {
         Set<CustomGroupWidget>.identity();
 
     for (final Screen s in screens) {
-      for (final CustomWidget c in s.widgetTemplates.whereType<CustomWidget>()) {
+      for (final CustomWidget c
+          in s.widgetTemplates.whereType<CustomWidget>()) {
         _collectWidgetDependentDataPoints(
           c,
           dataPoints,
