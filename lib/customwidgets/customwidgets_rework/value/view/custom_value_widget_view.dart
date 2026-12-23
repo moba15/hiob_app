@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_theme/custom_value_widget_theme.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_value_widget.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
 import 'package:smart_home/model/device/device_interface.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:smart_home/services/service_container.dart';
@@ -18,7 +17,6 @@ class CustomValueWidgetView extends StatefulWidget {
 
 class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
   late String title;
-  DataPointBloc? bloc;
   @override
   void initState() {
     title =
@@ -26,12 +24,6 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
             widget.customValueWidget.label!.isEmpty
         ? widget.customValueWidget.name
         : widget.customValueWidget.label!;
-    if (widget.customValueWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customValueWidget.dataPoint!,
-        deviceService: context.read<ServiceContainer>().deviceManager,
-      );
-    }
 
     super.initState();
   }
@@ -44,53 +36,51 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
               widget.customValueWidget.label!.isEmpty
           ? widget.customValueWidget.name
           : widget.customValueWidget.label!;
-
-      bloc?.close();
-      if (widget.customValueWidget.dataPoint != null) {
-        bloc = DataPointBloc(
-          widget.customValueWidget.dataPoint!,
-          deviceService: context.read<DeviceServiceInterface>(),
-        );
-      } else {
-        bloc = null;
-      }
     });
     super.didUpdateWidget(oldWidget);
   }
 
   @override
-  void dispose() {
-    bloc?.close();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (bloc == null) {
-      return const Text("Error 404");
-    }
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: bloc,
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previousState, state) {
+        final previousValue = previousState.getValue(
+          widget.customValueWidget.dataPoint,
+        );
+        final currentValue = state.getValue(widget.customValueWidget.dataPoint);
+        return previousValue != currentValue;
+      },
+
       builder: (context, state) {
-        String value = state.value.toString();
-        if (widget.customValueWidget.valueMapper.containsKey(value.trim())) {
-          value = widget.customValueWidget.valueMapper[value.trim()].toString();
+        final dynamic rawValue = state.getValue(
+          widget.customValueWidget.dataPoint,
+        );
+        String displayValue = rawValue.toString();
+        if (widget.customValueWidget.valueMapper.containsKey(
+          displayValue.trim(),
+        )) {
+          displayValue = widget
+              .customValueWidget
+              .valueMapper[displayValue.trim()]
+              .toString();
         } else {
-          if (state.value is double) {
-            value = (state.value as double).toStringAsFixed(
+          if (rawValue is double) {
+            displayValue = rawValue.toStringAsFixed(
               widget.customValueWidget.round,
             );
           } else {
-            double? parse = double.tryParse(state.value.toString());
+            final double? parse = double.tryParse(displayValue);
             if (parse != null) {
-              value = parse.toStringAsFixed(widget.customValueWidget.round);
+              displayValue = parse.toStringAsFixed(
+                widget.customValueWidget.round,
+              );
             }
           }
         }
 
-        value =
+        displayValue =
             (widget.customValueWidget.prefix ?? "") +
-            value +
+            displayValue +
             (widget.customValueWidget.suffix ?? "");
         return ListTile(
           visualDensity: VisualDensity.compact,
@@ -105,10 +95,9 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
                   style: widget.customValueWidget.customTheme != null
-                      ? (widget.customValueWidget.customTheme
-                                as CustomValueWidgetTheme)
-                            .labelTheme
-                            .textStyle
+                      ? (widget.customValueWidget.customTheme)
+                            ?.labelTheme
+                            ?.textStyle
                       : null,
                 ),
               ),
@@ -128,16 +117,16 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
             ],
           ),
           //subtitle: dataPoint.device?.getDeviceStatus() != DeviceStatus.ready ? const  Text("U/A", style: TextStyle(color: Colors.red),) : null,
-          trailing: state.value is double
+          trailing: rawValue is double
               ? Text(
-                  value,
+                  displayValue,
                   style: const TextStyle(fontSize: 16),
                   overflow: TextOverflow.fade,
                 )
               : Container(
                   constraints: const BoxConstraints(maxWidth: 200),
                   child: Text(
-                    value,
+                    displayValue,
                     style: const TextStyle(fontSize: 16),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 2,
@@ -190,9 +179,10 @@ class _ValueDialog extends StatelessWidget {
       ],
       title: Text(title),
       content: Text(
-        context.read<DeviceServiceInterface>().getDeviceValue(
-              device: DeviceInterface(id: dataPointId),
-            ) ??
+        context
+                .read<DeviceServiceInterface>()
+                .getDeviceValue(device: DeviceInterface(id: dataPointId))
+                ?.toString() ??
             "No value found",
         style: const TextStyle(fontSize: 17),
       ),

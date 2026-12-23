@@ -9,11 +9,8 @@ part of 'custom_input_widget.dart';
 _CustomInputWidget _$CustomInputWidgetFromJson(Map<String, dynamic> json) =>
     _CustomInputWidget(
       type:
-          $enumDecodeNullable(
-            _$CustomWidgetTypeDeprecatedEnumMap,
-            json['type'],
-          ) ??
-          CustomWidgetTypeDeprecated.input,
+          $enumDecodeNullable(_$WidgetTypeEnumMap, json['type']) ??
+          WidgetType.input,
       id: json['id'] as String,
       name: json['name'] as String,
       label: json['label'] as String?,
@@ -25,9 +22,9 @@ _CustomInputWidget _$CustomInputWidgetFromJson(Map<String, dynamic> json) =>
           : CustomPopupmenu.fromJson(
               json['customPopupmenu'] as Map<String, dynamic>,
             ),
-      customTheme: const _CustomInputThemeConverter().fromJson(
-        json['customTheme'] as Map<String, dynamic>?,
-      ),
+      customTheme: json['customTheme'] == null
+          ? null
+          : WidgetTheme.fromJson(json['customTheme'] as Map<String, dynamic>),
       customInputSendMethod: $enumDecodeNullable(
         _$CustomInputSendMethodEnumMap,
         json['customInputSendMethod'],
@@ -41,7 +38,7 @@ _CustomInputWidget _$CustomInputWidgetFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CustomInputWidgetToJson(_CustomInputWidget instance) =>
     <String, dynamic>{
-      'type': _$CustomWidgetTypeDeprecatedEnumMap[instance.type]!,
+      'type': _$WidgetTypeEnumMap[instance.type]!,
       'id': instance.id,
       'name': instance.name,
       'label': instance.label,
@@ -49,9 +46,7 @@ Map<String, dynamic> _$CustomInputWidgetToJson(_CustomInputWidget instance) =>
       'hintText': instance.hintText,
       'suffix': instance.suffix,
       'customPopupmenu': instance.customPopupmenu,
-      'customTheme': const _CustomInputThemeConverter().toJson(
-        instance.customTheme,
-      ),
+      'customTheme': instance.customTheme,
       'customInputSendMethod':
           _$CustomInputSendMethodEnumMap[instance.customInputSendMethod],
       'customInputDisplayConentType':
@@ -60,28 +55,24 @@ Map<String, dynamic> _$CustomInputWidgetToJson(_CustomInputWidget instance) =>
       'fullSize': instance.fullSize,
     };
 
-const _$CustomWidgetTypeDeprecatedEnumMap = {
-  CustomWidgetTypeDeprecated.group: 'group',
-  CustomWidgetTypeDeprecated.alertDialog: 'alertDialog',
-  CustomWidgetTypeDeprecated.graph: 'graph',
-  CustomWidgetTypeDeprecated.colorPallete: 'colorPallete',
-  CustomWidgetTypeDeprecated.mediaPlayer: 'mediaPlayer',
-  CustomWidgetTypeDeprecated.input: 'input',
-  CustomWidgetTypeDeprecated.button: 'button',
-  CustomWidgetTypeDeprecated.webViewNew: 'webViewNew',
-  CustomWidgetTypeDeprecated.tableNew: 'tableNew',
-  CustomWidgetTypeDeprecated.valueNew: 'valueNew',
-  CustomWidgetTypeDeprecated.multiselection: 'multiselection',
-  CustomWidgetTypeDeprecated.slider: 'slider',
-  CustomWidgetTypeDeprecated.networkPlayer: 'networkPlayer',
-  CustomWidgetTypeDeprecated.colorPicker: 'colorPicker',
-  CustomWidgetTypeDeprecated.switchWidget: 'switchWidget',
-  CustomWidgetTypeDeprecated.divisionLine: 'divisionLine',
-  CustomWidgetTypeDeprecated.line: 'line',
+const _$WidgetTypeEnumMap = {
+  WidgetType.group: 'group',
+  WidgetType.input: 'input',
+  WidgetType.button: 'button',
+  WidgetType.webViewNew: 'webViewNew',
+  WidgetType.tableNew: 'tableNew',
+  WidgetType.valueNew: 'valueNew',
+  WidgetType.multiselection: 'multiselection',
+  WidgetType.slider: 'slider',
+  WidgetType.networkPlayer: 'networkPlayer',
+  WidgetType.colorPicker: 'colorPicker',
+  WidgetType.switchWidget: 'switchWidget',
+  WidgetType.divisionLine: 'divisionLine',
 };
 
 const _$CustomInputSendMethodEnumMap = {
   CustomInputSendMethod.onSubmitted: 'onSubmitted',
+  CustomInputSendMethod.onChanged: 'onChanged',
 };
 
 const _$CustomInputDisplayConentTypeEnumMap = {

@@ -9,11 +9,8 @@ part of 'custom_slider_widget.dart';
 _CustomSliderWidget _$CustomSliderWidgetFromJson(Map<String, dynamic> json) =>
     _CustomSliderWidget(
       type:
-          $enumDecodeNullable(
-            _$CustomWidgetTypeDeprecatedEnumMap,
-            json['type'],
-          ) ??
-          CustomWidgetTypeDeprecated.slider,
+          $enumDecodeNullable(_$WidgetTypeEnumMap, json['type']) ??
+          WidgetType.slider,
       id: json['id'] as String,
       name: json['name'] as String,
       label: json['label'] as String?,
@@ -32,14 +29,14 @@ _CustomSliderWidget _$CustomSliderWidgetFromJson(Map<String, dynamic> json) =>
           : CustomPopupmenu.fromJson(
               json['customPopupmenu'] as Map<String, dynamic>,
             ),
-      customTheme: const _CustomSliderThemeConverter().fromJson(
-        json['customTheme'] as Map<String, dynamic>?,
-      ),
+      customTheme: json['customTheme'] == null
+          ? null
+          : WidgetTheme.fromJson(json['customTheme'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$CustomSliderWidgetToJson(_CustomSliderWidget instance) =>
     <String, dynamic>{
-      'type': _$CustomWidgetTypeDeprecatedEnumMap[instance.type]!,
+      'type': _$WidgetTypeEnumMap[instance.type]!,
       'id': instance.id,
       'name': instance.name,
       'label': instance.label,
@@ -51,29 +48,22 @@ Map<String, dynamic> _$CustomSliderWidgetToJson(_CustomSliderWidget instance) =>
           _$CustomSliderWidgetUpdateStrategyEnumMap[instance
               .customSliderWidgetUpdateStrategy],
       'customPopupmenu': instance.customPopupmenu,
-      'customTheme': const _CustomSliderThemeConverter().toJson(
-        instance.customTheme,
-      ),
+      'customTheme': instance.customTheme,
     };
 
-const _$CustomWidgetTypeDeprecatedEnumMap = {
-  CustomWidgetTypeDeprecated.group: 'group',
-  CustomWidgetTypeDeprecated.alertDialog: 'alertDialog',
-  CustomWidgetTypeDeprecated.graph: 'graph',
-  CustomWidgetTypeDeprecated.colorPallete: 'colorPallete',
-  CustomWidgetTypeDeprecated.mediaPlayer: 'mediaPlayer',
-  CustomWidgetTypeDeprecated.input: 'input',
-  CustomWidgetTypeDeprecated.button: 'button',
-  CustomWidgetTypeDeprecated.webViewNew: 'webViewNew',
-  CustomWidgetTypeDeprecated.tableNew: 'tableNew',
-  CustomWidgetTypeDeprecated.valueNew: 'valueNew',
-  CustomWidgetTypeDeprecated.multiselection: 'multiselection',
-  CustomWidgetTypeDeprecated.slider: 'slider',
-  CustomWidgetTypeDeprecated.networkPlayer: 'networkPlayer',
-  CustomWidgetTypeDeprecated.colorPicker: 'colorPicker',
-  CustomWidgetTypeDeprecated.switchWidget: 'switchWidget',
-  CustomWidgetTypeDeprecated.divisionLine: 'divisionLine',
-  CustomWidgetTypeDeprecated.line: 'line',
+const _$WidgetTypeEnumMap = {
+  WidgetType.group: 'group',
+  WidgetType.input: 'input',
+  WidgetType.button: 'button',
+  WidgetType.webViewNew: 'webViewNew',
+  WidgetType.tableNew: 'tableNew',
+  WidgetType.valueNew: 'valueNew',
+  WidgetType.multiselection: 'multiselection',
+  WidgetType.slider: 'slider',
+  WidgetType.networkPlayer: 'networkPlayer',
+  WidgetType.colorPicker: 'colorPicker',
+  WidgetType.switchWidget: 'switchWidget',
+  WidgetType.divisionLine: 'divisionLine',
 };
 
 const _$CustomSliderWidgetUpdateStrategyEnumMap = {

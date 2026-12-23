@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_home/customwidgets/custom_theme_for_widget/custom_theme_for_widget.dart';
+import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/settings/custom_webview_widget_settings_view.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/webview/view/custom_webview_widget_view.dart';
 
 part 'custom_webview_widget.freezed.dart';
@@ -23,8 +22,7 @@ abstract class CustomWebViewWidget
 
   @Implements<CustomWidget>()
   factory CustomWebViewWidget({
-    @Default(CustomWidgetTypeDeprecated.webViewNew)
-    CustomWidgetTypeDeprecated type,
+    @Default(WidgetType.webViewNew) WidgetType type,
     required String id,
     required String name,
     @Default(false) bool image,
@@ -34,13 +32,8 @@ abstract class CustomWebViewWidget
     String? url,
     @Default(500) int height,
     CustomPopupmenu? customPopupmenu,
-    CustomThemeForWidget? customTheme,
+    WidgetTheme? customTheme,
   }) = _CustomWebViewWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomWebViewWidgetSettingView(customWebViewWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {
@@ -58,6 +51,9 @@ abstract class CustomWebViewWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

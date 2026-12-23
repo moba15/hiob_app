@@ -85,6 +85,31 @@ class _GeneralSettingsView extends StatelessWidget {
             );
           },
         ),
+        StatefulBuilder(
+          builder: (_, setState) {
+            return ListTile(
+              title: const Text("Grid columns"),
+              subtitle: const Text(
+                "Override the automatic column count on screens.",
+              ),
+              trailing: DropdownButton<int?>(
+                value: generalManager.screenColumns,
+                items: const [
+                  DropdownMenuItem<int?>(value: null, child: Text("Auto")),
+                  DropdownMenuItem<int?>(value: 1, child: Text("1")),
+                  DropdownMenuItem<int?>(value: 2, child: Text("2")),
+                  DropdownMenuItem<int?>(value: 3, child: Text("3")),
+                  DropdownMenuItem<int?>(value: 4, child: Text("4")),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    generalManager.updateScreenColumns(value);
+                  });
+                },
+              ),
+            );
+          },
+        ),
         const _DeviceInfo(),
         const _CustomLoggerSettings(),
       ],

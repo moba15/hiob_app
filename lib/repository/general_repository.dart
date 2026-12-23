@@ -28,6 +28,7 @@ class GeneralRepository {
   String? loginKey;
   String? ioBVersion;
   bool useBottomTabBar = false;
+  int? screenColumns;
   CustomLoggerFilter customLoggerFilter = CustomLoggerFilter();
 
   bool get shouldShowChangelogOnStartup => _shouldShowChangelogOnStartup;
@@ -46,6 +47,8 @@ class GeneralRepository {
         (await fileManager.getMap(key)) ?? _loadDefaultSettings();
     vibrateEnabled = settings["vibrateEnabled"] ?? false;
     useBottomTabBar = settings["useBottomTabBar"] ?? false;
+    final rawColumns = settings["screenColumns"];
+    screenColumns = rawColumns is int && rawColumns > 0 ? rawColumns : null;
     await setDeviceNameBasedOnSettingAndOS(settings);
     loginKey = settings["loginKey"]; //TODO: Exclude in Backup
     deviceID = settings["id"] ?? uuid.v4();
@@ -86,6 +89,7 @@ class GeneralRepository {
       "logger": customLoggerFilter,
       "deviceName": deviceName,
       "useBottomTabBar": useBottomTabBar,
+      "screenColumns": screenColumns,
     };
 
     await fileManager.writeJSON(key, settings);
@@ -99,6 +103,11 @@ class GeneralRepository {
 
   void updateUseBottomTabBar(bool useBottomTabBarValue) {
     useBottomTabBar = useBottomTabBarValue;
+    _save();
+  }
+
+  void updateScreenColumns(int? columns) {
+    screenColumns = (columns != null && columns > 0) ? columns : null;
     _save();
   }
 

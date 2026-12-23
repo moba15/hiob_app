@@ -1,35 +1,58 @@
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget_rework_wrapper.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/widgets/view/settings/templates/custom_widget_template.dart';
-import 'package:smart_home/customwidgets/widgets/custom_divisionline_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/view/custom_group_widget_view.dart';
+import 'package:smart_home/customwidgets/widgets/group/view/settings/custom_group_widget_settings.dart';
 import 'package:smart_home/services/service_container.dart';
 import 'package:smart_home/utils/icon_data_wrapper.dart';
 
-class CustomGroupWidget extends CustomWidgetDeprecated {
+class CustomGroupWidget extends CustomWidget {
   List<dynamic> templates;
   bool isExtended;
   IconWrapper? iconWrapper;
 
   CustomGroupWidget({
+    String? id,
     required super.name,
     this.templates = const [],
     this.isExtended = true,
     this.iconWrapper,
-  }) : super(type: CustomWidgetTypeDeprecated.group, settings: {});
+  }) : super(
+         type: WidgetType.group,
+         id: id ?? ServiceContainer.randomString(12),
+         isAbleToPopupMenu: false,
+         hasCustomTheme: false,
+         customPopupmenu: null,
+         customTheme: null,
+       );
+
+  CustomWidgetSettingWidget get settingWidget =>
+      CustomGroupWidgetSettings(customGroupWidget: this);
 
   @override
-  CustomWidgetSettingWidget get settingWidget => throw UnimplementedError();
+  Widget get widget => CustomGroupWidgetView(customGroupWidget: this);
+
+  @override
+  List<String> get dependentDataPoints {
+    List<String> dps = [];
+    for (dynamic t in templates) {
+      if (t is CustomWidget) {
+        dps.addAll(t.dependentDataPoints);
+      } else {
+        throw InvalidDataException("This should never happen!");
+      }
+    }
+    return dps;
+  }
 
   @override
   Map<String, dynamic> toJson() {
     Map<String, dynamic> map = {
+      "id": id,
       "name": name,
       "isExtended": isExtended,
       "iconWrapper": iconWrapper,
@@ -40,15 +63,17 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
         widgets.add(w.toJson());
       } else if (w is CustomDivisionlineWidget) {
         widgets.add(w.toJson());
-      } else if (w is CustomWidgetWrapper) {
-        widgets.add({"widget": w.name, "id": w.id});
+      } else if (w is CustomWidget) {
+        widgets.add(w.toJson());
+      } else {
+        throw InvalidDataException("Should never happen");
       }
     }
     map["templates"] = widgets;
     return map;
   }
 
-  void addTemplate(CustomWidgetTemplate template) {
+  void addTemplate(CustomWidget template) {
     templates.add(template);
   }
 
@@ -64,7 +89,7 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
 
   factory CustomGroupWidget.fromJSON(
     Map<String, dynamic> json,
-    List<CustomWidgetWrapper> allTemplates,
+    List<CustomWidget> allTemplates,
   ) {
     List<dynamic> templates = [];
     if (json["templates"] != null) {
@@ -72,17 +97,17 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
           in json["templates"] is String
               ? jsonDecode(json["templates"])
               : json["templates"]) {
-        if (templatesRaw.containsKey("widget")) {
-          if (!allTemplates.any(
-            (element) => element.id == templatesRaw["id"],
-          )) {
+        if (templatesRaw.containsKey("widget") ||
+            (templatesRaw.containsKey("type") &&
+                templatesRaw["type"] != "divisionLine" &&
+                templatesRaw["type"] != "group")) {
+          final match = allTemplates
+              .where((element) => element.id == templatesRaw["id"])
+              .firstOrNull;
+          if (match == null) {
             continue; //TODO: Delete From file
           }
-          templates.add(
-            allTemplates.firstWhere(
-              (element) => element.id == templatesRaw["id"],
-            ),
-          );
+          templates.add(match);
         } else if (templatesRaw.containsKey("isExtended")) {
           templates.add(CustomGroupWidget.fromJSON(templatesRaw, allTemplates));
         } else if (templatesRaw.containsKey("type") &&
@@ -105,6 +130,7 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
       iconWrapper = IconWrapper.fromJSON(json["iconWrapper"]);
     }
     return CustomGroupWidget(
+      id: json["id"] ?? ServiceContainer.randomString(12),
       name: json["name"],
       templates: templates,
       isExtended: json["isExtended"] ?? true,
@@ -115,6 +141,7 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
   @override
   CustomGroupWidget clone() {
     return CustomGroupWidget(
+      id: ServiceContainer.randomString(12),
       name: name,
       templates: List.from(templates),
       isExtended: isExtended,
@@ -122,8 +149,8 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
     );
   }
 
-  void addTemplates(List<CustomWidgetWrapper> templates) {
-    for (CustomWidgetWrapper t in templates) {
+  void addTemplates(List<CustomWidget> templates) {
+    for (CustomWidget t in templates) {
       if (!this.templates.contains(t)) {
         this.templates.add(t);
       }
@@ -146,16 +173,7 @@ class CustomGroupWidget extends CustomWidgetDeprecated {
     }
   }
 
-  @override
-  Widget get widget => CustomGroupWidgetView(customGroupWidget: this);
-
   void removeTemplateAtIndex(int index) {
     templates.removeAt(index);
-  }
-
-  @override
-  CustomWidget migrate({required String id, required String name}) {
-    // TODO: implement migrate
-    throw UnimplementedError();
   }
 }

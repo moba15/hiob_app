@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/theme/custom_multiselection_widget_theme.dart';
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
-import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
 class CustomMultiselectionWidgetView extends StatefulWidget {
   final CustomMultiselectionWidget customMultiselectionWidget;
@@ -19,66 +18,50 @@ class CustomMultiselectionWidgetView extends StatefulWidget {
 
 class _CustomMultiselectionWidgetViewState
     extends State<CustomMultiselectionWidgetView> {
-  DataPointBloc? bloc;
   late String title;
-  late CustomMultiselectionWidgetTheme? theme;
+  late WidgetTheme? theme;
   @override
   void initState() {
-    if (widget.customMultiselectionWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customMultiselectionWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
     title =
         widget.customMultiselectionWidget.label ??
         widget.customMultiselectionWidget.name;
-    theme =
-        widget.customMultiselectionWidget.customTheme
-            as CustomMultiselectionWidgetTheme?;
+    theme = widget.customMultiselectionWidget.customTheme;
     super.initState();
   }
 
   @override
   void didUpdateWidget(covariant CustomMultiselectionWidgetView oldWidget) {
-    bloc?.close();
-    if (widget.customMultiselectionWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customMultiselectionWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    } else {
-      bloc = null;
-    }
     title =
         widget.customMultiselectionWidget.label ??
         widget.customMultiselectionWidget.name;
-    theme =
-        widget.customMultiselectionWidget.customTheme
-            as CustomMultiselectionWidgetTheme?;
+    theme = widget.customMultiselectionWidget.customTheme;
     setState(() {});
     super.didUpdateWidget(oldWidget);
   }
 
   @override
-  void dispose() {
-    bloc?.close();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: bloc,
+    if (widget.customMultiselectionWidget.dataPoint == null ||
+        widget.customMultiselectionWidget.dataPoint!.isEmpty) {
+      return const Text("Data point is required");
+    }
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previous, current) =>
+          previous.getValue(widget.customMultiselectionWidget.dataPoint) !=
+          current.getValue(widget.customMultiselectionWidget.dataPoint),
       builder: (context, state) {
         return ListTile(
           onLongPress: () {
             widget.customMultiselectionWidget.customPopupmenu?.tryOpen(context);
           },
-          title: Text(title, style: theme?.labelTheme.textStyle),
+          title: Text(title, style: theme?.labelTheme?.textStyle),
           trailing: FractionallySizedBox(
             widthFactor: 0.4,
-            child: getDropdown(state.value.toString()),
+            child: getDropdown(
+              state
+                  .getValue(widget.customMultiselectionWidget.dataPoint)
+                  .toString(),
+            ),
           ),
         );
       },
@@ -86,6 +69,7 @@ class _CustomMultiselectionWidgetViewState
   }
 
   Widget getDropdown(String value) {
+    final bloc = context.read<DeviceStateBloc>();
     List<String> items = List.of(
       widget.customMultiselectionWidget.selections.values.toList(),
     );
@@ -103,7 +87,12 @@ class _CustomMultiselectionWidgetViewState
             value = key;
           }
         });
-        bloc?.add(DataPointValueUpdateRequest(value: value, oldValue: value));
+        bloc.add(
+          DeviceControlRequested(
+            value: value,
+            deviceId: widget.customMultiselectionWidget.dataPoint!,
+          ),
+        );
       },
       items: items.map((e) {
         return DropdownMenuItem<String>(value: e, child: Text(e));

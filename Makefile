@@ -1,4 +1,4 @@
-.PHONY: clean build-android-appbundle-dev build-android-appbundle-prod build-android-apk-dev build-android-apk-prod build-linux build-windows build-macos
+.PHONY: clean build-android-appbundle-dev build-android-appbundle-prod build-android-apk-dev build-android-apk-prod build-linux build-windows build-macos pub-get format format-check test
 
 BUILD_NUMBER = $(shell git rev-list --count HEAD)
 BUILD_ARGS = --no-tree-shake-icons
@@ -29,6 +29,7 @@ build-android-apk-prod:
 build-linux:
 	flutter config --enable-linux-desktop
 	@if [ ! -d linux ]; then flutter create --platforms=linux .; fi
+	bash tools/patch_linux_wpe.sh linux/CMakeLists.txt
 	flutter build linux --release $(BUILD_ARGS)
 
 build-windows:
@@ -47,3 +48,6 @@ format: pub-get
 
 format-check: pub-get
 	dart format --set-exit-if-changed .
+
+test: pub-get
+	flutter test

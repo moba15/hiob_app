@@ -9,11 +9,8 @@ part of 'custom_webview_widget.dart';
 _CustomWebViewWidget _$CustomWebViewWidgetFromJson(Map<String, dynamic> json) =>
     _CustomWebViewWidget(
       type:
-          $enumDecodeNullable(
-            _$CustomWidgetTypeDeprecatedEnumMap,
-            json['type'],
-          ) ??
-          CustomWidgetTypeDeprecated.webViewNew,
+          $enumDecodeNullable(_$WidgetTypeEnumMap, json['type']) ??
+          WidgetType.webViewNew,
       id: json['id'] as String,
       name: json['name'] as String,
       image: json['image'] as bool? ?? false,
@@ -29,15 +26,13 @@ _CustomWebViewWidget _$CustomWebViewWidgetFromJson(Map<String, dynamic> json) =>
             ),
       customTheme: json['customTheme'] == null
           ? null
-          : CustomThemeForWidget.fromJson(
-              json['customTheme'] as Map<String, dynamic>,
-            ),
+          : WidgetTheme.fromJson(json['customTheme'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$CustomWebViewWidgetToJson(
   _CustomWebViewWidget instance,
 ) => <String, dynamic>{
-  'type': _$CustomWidgetTypeDeprecatedEnumMap[instance.type]!,
+  'type': _$WidgetTypeEnumMap[instance.type]!,
   'id': instance.id,
   'name': instance.name,
   'image': instance.image,
@@ -50,22 +45,17 @@ Map<String, dynamic> _$CustomWebViewWidgetToJson(
   'customTheme': instance.customTheme,
 };
 
-const _$CustomWidgetTypeDeprecatedEnumMap = {
-  CustomWidgetTypeDeprecated.group: 'group',
-  CustomWidgetTypeDeprecated.alertDialog: 'alertDialog',
-  CustomWidgetTypeDeprecated.graph: 'graph',
-  CustomWidgetTypeDeprecated.colorPallete: 'colorPallete',
-  CustomWidgetTypeDeprecated.mediaPlayer: 'mediaPlayer',
-  CustomWidgetTypeDeprecated.input: 'input',
-  CustomWidgetTypeDeprecated.button: 'button',
-  CustomWidgetTypeDeprecated.webViewNew: 'webViewNew',
-  CustomWidgetTypeDeprecated.tableNew: 'tableNew',
-  CustomWidgetTypeDeprecated.valueNew: 'valueNew',
-  CustomWidgetTypeDeprecated.multiselection: 'multiselection',
-  CustomWidgetTypeDeprecated.slider: 'slider',
-  CustomWidgetTypeDeprecated.networkPlayer: 'networkPlayer',
-  CustomWidgetTypeDeprecated.colorPicker: 'colorPicker',
-  CustomWidgetTypeDeprecated.switchWidget: 'switchWidget',
-  CustomWidgetTypeDeprecated.divisionLine: 'divisionLine',
-  CustomWidgetTypeDeprecated.line: 'line',
+const _$WidgetTypeEnumMap = {
+  WidgetType.group: 'group',
+  WidgetType.input: 'input',
+  WidgetType.button: 'button',
+  WidgetType.webViewNew: 'webViewNew',
+  WidgetType.tableNew: 'tableNew',
+  WidgetType.valueNew: 'valueNew',
+  WidgetType.multiselection: 'multiselection',
+  WidgetType.slider: 'slider',
+  WidgetType.networkPlayer: 'networkPlayer',
+  WidgetType.colorPicker: 'colorPicker',
+  WidgetType.switchWidget: 'switchWidget',
+  WidgetType.divisionLine: 'divisionLine',
 };

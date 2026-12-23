@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_home/customwidgets/custom_theme_for_widget/custom_theme_for_widget.dart';
+import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/settings/custom_table_widget_settings_view.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/table/view/custom_table_widget_view.dart';
 
 part 'custom_table_widget.freezed.dart';
@@ -23,8 +22,7 @@ abstract class CustomTableWidget
 
   @Implements<CustomWidget>()
   factory CustomTableWidget({
-    @Default(CustomWidgetTypeDeprecated.tableNew)
-    CustomWidgetTypeDeprecated type,
+    @Default(WidgetType.tableNew) WidgetType type,
     required String id,
     required String name,
     required String? dataPoint,
@@ -35,13 +33,8 @@ abstract class CustomTableWidget
     @Default(10) int elementsPerPage,
     required Map<String, String> columns,
     CustomPopupmenu? customPopupmenu,
-    CustomThemeForWidget? customTheme,
+    WidgetTheme? customTheme,
   }) = _CustomTableWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomTableWidgetSettingsView(customTableWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {
@@ -59,6 +52,10 @@ abstract class CustomTableWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      columns: Map<String, String>.from(columns),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

@@ -2,11 +2,11 @@ import 'package:smart_home/model/device/device_interface.dart';
 import 'package:smart_home/utils/pair.dart';
 
 interface class DeviceServiceInterface<Device extends DeviceInterface> {
-  Future<List<Device>> getAllDevices({required int limit}) async {
+  Future<List<DeviceInterface>> getAllDevices({required int limit}) async {
     throw UnimplementedError();
   }
 
-  Future<Device?> getDeviceById({required String id}) async {
+  Future<DeviceInterface?> getDeviceById({required String id}) async {
     throw UnimplementedError();
   }
 
@@ -38,8 +38,13 @@ interface class DeviceServiceInterface<Device extends DeviceInterface> {
     throw UnimplementedError();
   }
 
-  Stream<Pair<String, dynamic>> get objectValueStream =>
-      throw UnimplementedError();
+  Stream<Map<String, dynamic>> get objectBatchValueStream {
+    throw UnimplementedError();
+  }
+
+  Map<String, dynamic> get currentValuesMap {
+    throw UnimplementedError();
+  }
 
   List<String> get preDefinedFilters => throw UnimplementedError();
 

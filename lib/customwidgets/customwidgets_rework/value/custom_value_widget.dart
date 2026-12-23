@@ -1,36 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:smart_home/customwidgets/custom_theme_for_widget/custom_theme_for_widget.dart';
+import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_theme/custom_value_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/settings/custom_value_widget_settings_view.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/value/view/custom_value_widget_view.dart';
 
 part 'custom_value_widget.freezed.dart';
 part 'custom_value_widget.g.dart';
-
-class _CustomValueThemeConverter
-    implements JsonConverter<CustomThemeForWidget?, Map<String, dynamic>?> {
-  const _CustomValueThemeConverter();
-  @override
-  CustomThemeForWidget? fromJson(Map<String, dynamic>? json) {
-    if (json == null) {
-      return null;
-    } else {
-      return CustomValueWidgetTheme.fromJson(json) as CustomThemeForWidget;
-    }
-  }
-
-  @override
-  Map<String, dynamic>? toJson(CustomThemeForWidget? object) {
-    if (object == null) {
-      return null;
-    }
-    return object.toJson();
-  }
-}
 
 @unfreezed
 abstract class CustomValueWidget
@@ -46,8 +23,7 @@ abstract class CustomValueWidget
 
   @Implements<CustomWidget>()
   factory CustomValueWidget({
-    @Default(CustomWidgetTypeDeprecated.valueNew)
-    CustomWidgetTypeDeprecated type,
+    @Default(WidgetType.valueNew) WidgetType type,
     required String id,
     required String name,
     required String? dataPoint,
@@ -57,13 +33,8 @@ abstract class CustomValueWidget
     String? suffix,
     String? prefix,
     CustomPopupmenu? customPopupmenu,
-    @_CustomValueThemeConverter() CustomThemeForWidget? customTheme,
+    WidgetTheme? customTheme,
   }) = _CustomValueWidget;
-
-  @override
-  CustomWidgetSettingWidget get settingWidget {
-    return CustomValueWidgetSettingsView(customValueWidget: this);
-  }
 
   @override
   List<String> get dependentDataPoints {
@@ -81,6 +52,10 @@ abstract class CustomValueWidget
 
   @override
   CustomWidget clone() {
-    return copyWith();
+    return copyWith(
+      valueMapper: Map<String, String>.from(valueMapper),
+      customPopupmenu: customPopupmenu?.clone(),
+      customTheme: customTheme?.clone(),
+    );
   }
 }

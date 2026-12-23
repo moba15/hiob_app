@@ -2,21 +2,8 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:smart_home/customwidgets/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/button/custom_button_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom_colorpicker_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget_rework_wrapper.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/custom_networkplayer_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_value_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
-import 'package:smart_home/customwidgets/widgets/view/settings/templates/custom_widget_template.dart';
-import 'package:smart_home/customwidgets/widgets/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table_widget.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
+import 'package:smart_home/customwidgets/registry/widget_factory.dart';
 import 'package:smart_home/manager/file_manager.dart';
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/services/service_container.dart';
@@ -25,8 +12,8 @@ class CustomWidgetRepository {
   String templateKey = "templateKey";
   bool loaded = false;
   FileManager fileManager;
-  final List<CustomWidgetWrapper> templates = [];
-  final StreamController<List<CustomWidgetWrapper>> templatesStreamController =
+  final List<CustomWidget> templates = [];
+  final StreamController<List<CustomWidget>> templatesStreamController =
       StreamController.broadcast();
   final ScreenRepository screenManager;
 
@@ -45,100 +32,46 @@ class CustomWidgetRepository {
     List? listRaw = await fileManager.getList(templateKey);
 
     if (listRaw == null) {
+      developer.log("CustomWidgetRepository | loadTemplates: listRaw is null");
       loaded = true;
       templatesStreamController.add(templates);
       return;
     }
     templates.addAll(loadTemplate(listRaw));
+    developer.log(
+      "CustomWidgetRepository | loadTemplates: loaded ${templates.length} of ${listRaw.length} templates",
+    );
 
     loaded = true;
     sort();
     templatesStreamController.add(templates);
   }
 
-  List<CustomWidgetWrapper> loadTemplate(List<dynamic> listRaw) {
-    List<CustomWidgetWrapper> templates = [];
-    for (Map<String, dynamic> templateRaw in listRaw) {
-      //TODO
-
-      String name = templateRaw["name"];
-      String id = templateRaw["id"];
-      Map<String, dynamic> widgetRaw = templateRaw["widget"] ?? templateRaw;
-      if (widgetRaw["type"] == null) {
+  List<CustomWidget> loadTemplate(List<dynamic> listRaw) {
+    final List<CustomWidget> loadedTemplates = [];
+    for (final templateRaw in listRaw) {
+      if (templateRaw is! Map<String, dynamic>) {
         continue;
       }
-      String typeRaw = widgetRaw["type"];
-      CustomWidgetTypeDeprecated type = CustomWidgetTypeDeprecated.values
-          .firstWhere(
-            (element) =>
-                element.toString() == typeRaw ||
-                element.toString().replaceAll("Deprecated", "") == typeRaw ||
-                element.toString().replaceAll(
-                      "CustomWidgetTypeDeprecated.",
-                      "",
-                    ) ==
-                    typeRaw,
-          );
-      //TODO refactor
-      dynamic customWidget;
-      switch (type) {
-        case CustomWidgetTypeDeprecated.graph:
-        case CustomWidgetTypeDeprecated.colorPallete:
-        case CustomWidgetTypeDeprecated.mediaPlayer:
-          customWidget = null;
-          break;
-        case CustomWidgetTypeDeprecated.line:
-          customWidget = CustomDivisionLineWidgetDeprecated.fromJson(
-            widgetRaw,
-          ).migrate(id: id, name: name);
-          break;
-        case CustomWidgetTypeDeprecated.group:
-        case CustomWidgetTypeDeprecated.alertDialog:
+      try {
+        final String? name = templateRaw["name"];
+        final String? id = templateRaw["id"];
+        if (name == null || id == null) {
           continue;
-        case CustomWidgetTypeDeprecated.input:
-          customWidget = CustomInputWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.button:
-          customWidget = CustomButtonWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.webViewNew:
-          customWidget = CustomWebViewWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.tableNew:
-          customWidget = CustomTableWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.valueNew:
-          customWidget = CustomValueWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.multiselection:
-          customWidget = CustomMultiselectionWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.colorPicker:
-          customWidget = CustomColorPickerWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.networkPlayer:
-          customWidget = CustomNetworkPlayerWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.slider:
-          customWidget = CustomSliderWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.switchWidget:
-          customWidget = CustomSwitchWidget.fromJson(widgetRaw);
-          break;
-        case CustomWidgetTypeDeprecated.divisionLine:
-          customWidget = CustomDivisionlineWidget.fromJson(widgetRaw);
-          break;
-      }
-      if (customWidget == null) {
-        continue;
-      }
-      if (customWidget is CustomWidgetDeprecated) {
-        throw Deprecated("CustomWidgetDeprecated is not supported anymore");
-      } else if (customWidget is CustomWidget) {
-        templates.add(customWidget);
+        }
+        final customWidget = WidgetFactory.fromJson(templateRaw);
+        if (customWidget != null) {
+          loadedTemplates.add(customWidget);
+        }
+      } catch (e, stackTrace) {
+        developer.log(
+          "CustomWidgetRepository | loadTemplate error for ${templateRaw["name"]} (${templateRaw["id"]}): $e",
+          error: e,
+          stackTrace: stackTrace,
+        );
       }
     }
-    return templates;
+    return loadedTemplates;
   }
 
   Future<void> reload() async {
@@ -146,11 +79,15 @@ class CustomWidgetRepository {
     List? listRaw = await fileManager.getList(templateKey);
 
     if (listRaw == null) {
+      developer.log("CustomWidgetRepository | loadTemplates: listRaw is null");
       loaded = true;
       templatesStreamController.add(templates);
       return;
     }
     templates.addAll(loadTemplate(listRaw));
+    developer.log(
+      "CustomWidgetRepository | loadTemplates: loaded ${templates.length} of ${listRaw.length} templates",
+    );
 
     loaded = true;
     sort();
@@ -167,11 +104,9 @@ class CustomWidgetRepository {
     });
   }
 
-  List<CustomWidgetWrapper> getTemplatesByType(
-    CustomWidgetTypeDeprecated type,
-  ) {
-    List<CustomWidgetWrapper> tmps = [];
-    for (CustomWidgetWrapper t in templates) {
+  List<CustomWidget> getTemplatesByType(WidgetType type) {
+    List<CustomWidget> tmps = [];
+    for (CustomWidget t in templates) {
       if (t.type?.name == type.name) {
         tmps.add(t);
       }
@@ -179,7 +114,7 @@ class CustomWidgetRepository {
     return tmps;
   }
 
-  Future<void> save({required CustomWidgetWrapper template}) async {
+  Future<void> save({required CustomWidget template}) async {
     //TODO Random generator
     templates.add(template);
     sort();
@@ -190,7 +125,7 @@ class CustomWidgetRepository {
     }
   }
 
-  Future<bool> edit({required CustomWidgetWrapper template}) async {
+  Future<bool> edit({required CustomWidget template}) async {
     templates.removeWhere((element) => element.id == template.id);
     templates.add(template);
     sort();
@@ -206,7 +141,7 @@ class CustomWidgetRepository {
     return true;
   }
 
-  Future<void> removeTemplate(CustomWidgetWrapper template) async {
+  Future<void> removeTemplate(CustomWidget template) async {
     templates.remove(template);
     templatesStreamController.add(templates);
     if (!await fileManager.writeJSONList(templateKey, templates)) {
@@ -217,40 +152,27 @@ class CustomWidgetRepository {
     }
   }
 
-  void removeTemplates(List<CustomWidgetWrapper> templatesToRemove) {
+  void removeTemplates(List<CustomWidget> templatesToRemove) {
     templates.removeWhere((element) => templatesToRemove.contains(element));
-    for (CustomWidgetWrapper c in templatesToRemove) {
+    for (CustomWidget c in templatesToRemove) {
       screenManager.templateRemoved(c);
     }
     fileManager.writeJSONList(templateKey, templates);
   }
 
-  void copyTemplates(List<CustomWidgetWrapper> templatesToCopy) {
-    List<CustomWidgetTemplate> renamedTemplatesDepc = templatesToCopy
-        .whereType<CustomWidgetTemplate>()
-        .map((e) => e)
-        .map(
-          (CustomWidgetTemplate e) => CustomWidgetTemplate(
-            id: ServiceContainer.randomString(12),
-            name: "${e.name}_copy2",
-            customWidget: e.customWidget.clone()..name = ("${e.name}_copy"),
-          ),
-        )
-        .toList();
-    templates.addAll(renamedTemplatesDepc);
-
-    List<CustomWidget> renamedTemplates = templatesToCopy
-        .whereType<CustomWidget>()
-        .map((e) => e.clone())
-        .toList();
-    for (var element in renamedTemplates) {
-      element.name = "${element.name}_copy3";
-      element.id = ServiceContainer.randomString(12);
+  void copyTemplates(List<CustomWidget> templatesToCopy) {
+    for (final template in templatesToCopy) {
+      final copy = template.clone();
+      String newId = ServiceContainer.randomString(12);
+      while (templates.any((t) => t.id == newId)) {
+        newId = ServiceContainer.randomString(12);
+      }
+      copy.id = newId;
+      copy.name = "${copy.name} (Copy)";
+      templates.add(copy);
     }
-
-    templates.addAll(renamedTemplates);
     sort();
-
+    templatesStreamController.add(templates);
     fileManager.writeJSONList(templateKey, templates);
   }
 }

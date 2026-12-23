@@ -1,32 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/common_impl/label/widget_label_theme.dart';
-import 'package:smart_home/customwidgets/custom_theme_for_widget/custom_theme_for_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/button/custom_button_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/button/theme/custom_button_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom_colorpicker_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/theme/custom_colorpicker_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/cutsom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/theme/custom_input_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/theme/custom_multiselection_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/custom_networkplayer_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/slider/custom_slider_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/slider/theme/custom_slider_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/theme/custom_switch_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_theme/custom_value_widget_theme.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/value/custom_value_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
+import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 
-enum CustomWidgetTypeDeprecated {
+enum WidgetType {
   group,
-  alertDialog,
-  graph,
-  colorPallete,
-  mediaPlayer,
   input,
   button,
   webViewNew,
@@ -38,132 +16,32 @@ enum CustomWidgetTypeDeprecated {
   colorPicker,
   switchWidget,
   divisionLine,
-  line,
 }
 
-extension CustomWidgetTypeExtension on CustomWidgetTypeDeprecated {
-  CustomWidgetSettingWidget get settingWidget {
-    print("Nice");
+extension CustomWidgetTypeExtension on WidgetType {
+  WidgetTheme get emptyTheme {
     switch (this) {
-      case CustomWidgetTypeDeprecated.input:
-        return CustomInputWidget(
-          id: "",
-          name: "",
-          hintText: "",
-          dataPoint: null,
-          suffix: "",
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.button:
-        return CustomButtonWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.webViewNew:
-        return CustomWebViewWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.tableNew:
-        return CustomTableWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-          columns: {},
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.valueNew:
-        return CustomValueWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.multiselection:
-        return CustomMultiselectionWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-          selections: {},
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.slider:
-        return CustomSliderWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.networkPlayer:
-        return CustomNetworkPlayerWidget(id: "", name: "name").settingWidget;
-      case CustomWidgetTypeDeprecated.colorPicker:
-        return CustomColorPickerWidget(
-          id: "",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.switchWidget:
-        return CustomSwitchWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-      case CustomWidgetTypeDeprecated.divisionLine:
-        return CustomDivisionlineWidget(id: "", name: "").settingWidget;
-      default:
-        return CustomSwitchWidget(
-          id: "id",
-          name: "",
-          dataPoint: null,
-        ).settingWidget;
-    }
-  }
-
-  CustomThemeForWidget get emptyTheme {
-    switch (this) {
-      case CustomWidgetTypeDeprecated.valueNew:
-        return CustomValueWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-              null,
-              null,
-              null,
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.switchWidget:
-        return CustomSwitchWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.button:
-        return CustomButtonWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.input:
-        return CustomInputWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.multiselection:
-        return CustomMultiselectionWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.colorPicker:
-        return CustomColorpickerWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-      case CustomWidgetTypeDeprecated.slider:
-        return CustomSliderWidgetTheme(
-              "not set",
-              LabelTheme("not set", null, null, null, null),
-            )
-            as CustomThemeForWidget;
-
+      case WidgetType.valueNew:
+        return WidgetTheme(
+          id: "not set",
+          labelTheme: LabelTheme("not set", null, null, null, null),
+          valueTheme: LabelTheme("not set", null, null, null, null),
+        );
+      case WidgetType.switchWidget:
+      case WidgetType.button:
+      case WidgetType.input:
+      case WidgetType.multiselection:
+      case WidgetType.colorPicker:
+      case WidgetType.slider:
+        return WidgetTheme(
+          id: "not set",
+          labelTheme: LabelTheme("not set", null, null, null, null),
+        );
+      case WidgetType.divisionLine:
+        return WidgetTheme(
+          id: "not set",
+          dividerTheme: const DividerThemeData(),
+        );
       default:
         throw UnimplementedError("Not implemented for $this");
     }
@@ -171,33 +49,27 @@ extension CustomWidgetTypeExtension on CustomWidgetTypeDeprecated {
 
   String get name {
     switch (this) {
-      case CustomWidgetTypeDeprecated.graph:
-        return "Graph (only sql Adapter)";
-      case CustomWidgetTypeDeprecated.colorPallete:
-        return "Color Palette (Deprecated)";
-      case CustomWidgetTypeDeprecated.mediaPlayer:
-        return "Network Media Player (Deprecated)";
-      case CustomWidgetTypeDeprecated.button:
+      case WidgetType.button:
         return "Button (new)";
-      case CustomWidgetTypeDeprecated.input:
+      case WidgetType.input:
         return "Input (new)";
-      case CustomWidgetTypeDeprecated.webViewNew:
+      case WidgetType.webViewNew:
         return "Web view (new)";
-      case CustomWidgetTypeDeprecated.tableNew:
+      case WidgetType.tableNew:
         return "Table (new)";
-      case CustomWidgetTypeDeprecated.valueNew:
+      case WidgetType.valueNew:
         return "Value (new)";
-      case CustomWidgetTypeDeprecated.multiselection:
+      case WidgetType.multiselection:
         return "Multiselection (new)";
-      case CustomWidgetTypeDeprecated.slider:
+      case WidgetType.slider:
         return "Slider (new)";
-      case CustomWidgetTypeDeprecated.networkPlayer:
+      case WidgetType.networkPlayer:
         return "Network player (new)";
-      case CustomWidgetTypeDeprecated.colorPicker:
+      case WidgetType.colorPicker:
         return "Colorpicker (new)";
-      case CustomWidgetTypeDeprecated.switchWidget:
+      case WidgetType.switchWidget:
         return "Switch (new)";
-      case CustomWidgetTypeDeprecated.divisionLine:
+      case WidgetType.divisionLine:
         return "Line (new)";
       default:
         return toString();
@@ -205,41 +77,9 @@ extension CustomWidgetTypeExtension on CustomWidgetTypeDeprecated {
   }
 }
 
-abstract class CustomWidgetDeprecated {
-  static String typeID = "-1";
-  String? name;
-  CustomWidgetTypeDeprecated? type;
-  Map<String, dynamic>? settings;
-
-  CustomWidgetDeprecated({
-    required this.name,
-    required this.type,
-    required this.settings,
-  });
-
-  CustomWidgetDeprecated.edit({required this.type});
-
-  Widget get widget;
-
-  CustomWidgetSettingWidget get settingWidget;
-
-  factory CustomWidgetDeprecated.fromJSON(Map<String, dynamic> json) {
-    throw UnimplementedError();
-  }
-
-  Map<String, dynamic> toJson();
-
-  CustomWidgetDeprecated clone();
-
-  CustomWidget migrate({required String id, required String name});
-}
-
 abstract class CustomWidgetSettingWidget {
   bool validate();
 
-  final bool deprecated = true;
-
-  CustomWidgetDeprecated get customWidgetDeprecated;
   CustomWidget get customWidget;
 
   List<GlobalKey> get showKeys;

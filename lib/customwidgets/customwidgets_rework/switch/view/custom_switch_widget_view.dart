@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/switch/theme/custom_switch_widget_theme.dart';
-
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
-import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
 class CustomSwitchWidgetView extends StatefulWidget {
   final CustomSwitchWidget customSwitchWidget;
@@ -16,7 +13,7 @@ class CustomSwitchWidgetView extends StatefulWidget {
 
 class _CustomSwitchWidgetViewState extends State<CustomSwitchWidgetView> {
   late String title;
-  DataPointBloc? bloc;
+
   @override
   void initState() {
     title =
@@ -24,12 +21,6 @@ class _CustomSwitchWidgetViewState extends State<CustomSwitchWidgetView> {
             widget.customSwitchWidget.label!.isEmpty
         ? widget.customSwitchWidget.name
         : widget.customSwitchWidget.label!;
-    if (widget.customSwitchWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customSwitchWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
 
     super.initState();
   }
@@ -42,72 +33,57 @@ class _CustomSwitchWidgetViewState extends State<CustomSwitchWidgetView> {
               widget.customSwitchWidget.label!.isEmpty
           ? widget.customSwitchWidget.name
           : widget.customSwitchWidget.label!;
-
-      bloc?.close();
-      if (widget.customSwitchWidget.dataPoint != null) {
-        bloc = DataPointBloc(
-          widget.customSwitchWidget.dataPoint!,
-          deviceService: context.read<DeviceServiceInterface>(),
-        );
-      } else {
-        bloc = null;
-      }
     });
     super.didUpdateWidget(oldWidget);
   }
 
   @override
-  void dispose() {
-    bloc?.close();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (bloc == null) {
-      return const Text("Error 404");
-    }
-    return BlocBuilder<DataPointBloc, DataPointState>(
-      bloc: bloc!,
+    return BlocBuilder<DeviceStateBloc, DeviceState>(
+      buildWhen: (previous, current) =>
+          previous.getValue(widget.customSwitchWidget.dataPoint) !=
+          current.getValue(widget.customSwitchWidget.dataPoint),
       builder: (context, state) {
+        final bloc = context.read<DeviceStateBloc>();
+        final dataPoint = widget.customSwitchWidget.dataPoint;
         return GestureDetector(
           onLongPress: onLongPress,
           child: SwitchListTile(
             title: Text(
               title,
               style:
-                  (widget.customSwitchWidget.customTheme
-                          as CustomSwitchWidgetTheme?)
-                      ?.labelTheme
-                      .textStyle,
+                  widget.customSwitchWidget.customTheme?.labelTheme?.textStyle,
             ),
-            onChanged: (value) {
-              if (value) {
-                //TODO
-                bloc?.add(
-                  DataPointValueUpdateRequest(
-                    value:
-                        bool.tryParse(
-                          widget.customSwitchWidget.sendIfOn.trim(),
-                        ) ??
-                        widget.customSwitchWidget.sendIfOn,
-                    oldValue: value,
-                  ),
-                );
-              } else {
-                bloc?.add(
-                  DataPointValueUpdateRequest(
-                    value:
-                        bool.tryParse(
-                          widget.customSwitchWidget.sendIfOff.trim(),
-                        ) ??
-                        widget.customSwitchWidget.sendIfOn,
-                    oldValue: value,
-                  ),
-                );
-              }
-            },
-            value: widget.customSwitchWidget.sendIfOn == state.value.toString(),
+            onChanged: dataPoint == null
+                ? null
+                : (value) {
+                    if (value) {
+                      bloc.add(
+                        DeviceControlRequested(
+                          deviceId: dataPoint,
+                          value:
+                              bool.tryParse(
+                                widget.customSwitchWidget.sendIfOn.trim(),
+                              ) ??
+                              widget.customSwitchWidget.sendIfOn,
+                        ),
+                      );
+                    } else {
+                      bloc.add(
+                        DeviceControlRequested(
+                          deviceId: dataPoint,
+                          value:
+                              bool.tryParse(
+                                widget.customSwitchWidget.sendIfOff.trim(),
+                              ) ??
+                              widget.customSwitchWidget.sendIfOff,
+                        ),
+                      );
+                    }
+                  },
+            value:
+                widget.customSwitchWidget.sendIfOn ==
+                state.getValue(dataPoint).toString(),
           ),
         );
       },

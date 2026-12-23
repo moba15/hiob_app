@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget_rework_wrapper.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
+import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
+import 'package:smart_home/customwidgets/widgets/group/view/settings/custom_group_widget_settings.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
 
 import '../../settings/widget_settings/widget_template_settings/view/template_add_edit_page.dart';
 
 class CustomWidgetTemplateTile extends StatelessWidget {
-  final CustomWidgetWrapper customWidget;
+  final CustomWidget customWidget;
   final CustomWidgetRepository customWidgetManager;
-  final Function(CustomWidgetWrapper)? onSave;
+  final Function(CustomWidget)? onSave;
   final bool selectedMode;
   final bool selected;
   //Set null if no selection should be supported
@@ -25,8 +27,9 @@ class CustomWidgetTemplateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CustomWidgetTypeDeprecated? type = CustomWidgetTypeDeprecated.values
-        .firstWhere((element) => element.name == customWidget.type?.name);
+    WidgetType? type = WidgetType.values.firstWhere(
+      (element) => element.name == customWidget.type?.name,
+    );
     return ListTile(
       title: Text(customWidget.name),
       trailing: const Icon(Icons.arrow_forward_ios_sharp),
@@ -48,6 +51,17 @@ class CustomWidgetTemplateTile extends StatelessWidget {
           if (toggleSelect != null) {
             toggleSelect!();
           }
+          return;
+        }
+        if (customWidget is CustomGroupWidget) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (c) => CustomGroupWidgetSettingsPage(
+                customGroupWidget: customWidget as CustomGroupWidget,
+              ),
+            ),
+          );
           return;
         }
         Navigator.push(

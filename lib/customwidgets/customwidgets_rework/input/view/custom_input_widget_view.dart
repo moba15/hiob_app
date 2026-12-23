@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/input/theme/custom_input_widget_theme.dart';
-import 'package:smart_home/device/state/bloc/datapoint_bloc.dart';
-import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
 class CustomInputWidgetView extends StatefulWidget {
   final CustomInputWidget customInputWidget;
@@ -14,87 +12,72 @@ class CustomInputWidgetView extends StatefulWidget {
 }
 
 class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
-  DataPointBloc? bloc;
+  late final TextEditingController _textEditingController;
+
   @override
   void initState() {
-    if (widget.customInputWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customInputWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
-
     super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant CustomInputWidgetView oldWidget) {
-    bloc?.close();
-    bloc = null;
-    if (widget.customInputWidget.dataPoint != null) {
-      bloc = DataPointBloc(
-        widget.customInputWidget.dataPoint!,
-        deviceService: context.read<DeviceServiceInterface>(),
-      );
-    }
-
-    super.didUpdateWidget(oldWidget);
+    _textEditingController = TextEditingController();
   }
 
   @override
   void dispose() {
-    bloc?.close();
+    _textEditingController.dispose();
     super.dispose();
+  }
+
+  void _syncController(dynamic currentValue) {
+    if (widget.customInputWidget.customInputDisplayConentType ==
+        CustomInputDisplayConentType.value) {
+      final text = currentValue?.toString() ?? '';
+      if (_textEditingController.text != text) {
+        _textEditingController.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.customInputWidget.dataPoint == null || bloc == null) {
+    final dataPoint = widget.customInputWidget.dataPoint;
+    if (dataPoint == null) {
       return const Text("Device not found");
     }
 
-    /*DataPointBloc bloc context.select<DataPointBloc, DataPointBloc>((value) {
-      if (value.dataPoint == customInputWidget.dataPoint) {
-        return value;
-      }
-      throw ErrorDescription("No bloc found for dataPoint");
-    });*/
-    if (!widget.customInputWidget.fullSize) {
-      return Container(
-        margin: const EdgeInsets.only(top: 10),
-        child: BlocBuilder<DataPointBloc, DataPointState>(
-          bloc: bloc,
-          builder: (context, state) {
-            TextEditingController textEditingController =
-                TextEditingController();
-            if (widget.customInputWidget.customInputDisplayConentType ==
-                CustomInputDisplayConentType.value) {
-              textEditingController.text = state.value.toString();
-            }
-            const onChanged = null;
-            final onSubmitted =
-                widget.customInputWidget.customInputSendMethod ==
-                    CustomInputSendMethod.onSubmitted
-                ? send
-                : null;
-            final hintText =
-                widget.customInputWidget.customInputDisplayConentType ==
-                    CustomInputDisplayConentType.hintText
-                ? state.value.toString()
-                : null;
-            final String labelText =
-                widget.customInputWidget.label == null ||
-                    widget.customInputWidget.label!.isEmpty
-                ? widget.customInputWidget.name
-                : widget.customInputWidget.label!;
-            final Text label = Text(
-              labelText,
-              style:
-                  (widget.customInputWidget.customTheme
-                          as CustomInputWidgetTheme?)
-                      ?.labelTheme
-                      .textStyle,
-            );
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      child: BlocSelector<DeviceStateBloc, DeviceState, dynamic>(
+        selector: (state) => state.getValue(dataPoint),
+        builder: (context, currentValue) {
+          _syncController(currentValue);
+
+          final onChanged =
+              widget.customInputWidget.customInputSendMethod ==
+                  CustomInputSendMethod.onChanged
+              ? send
+              : null;
+          final onSubmitted =
+              widget.customInputWidget.customInputSendMethod ==
+                  CustomInputSendMethod.onSubmitted
+              ? send
+              : null;
+          final hintText =
+              widget.customInputWidget.customInputDisplayConentType ==
+                  CustomInputDisplayConentType.hintText
+              ? currentValue?.toString()
+              : widget.customInputWidget.hintText;
+          final String labelText =
+              widget.customInputWidget.label == null ||
+                  widget.customInputWidget.label!.isEmpty
+              ? widget.customInputWidget.name
+              : widget.customInputWidget.label!;
+          final labelStyle =
+              widget.customInputWidget.customTheme?.labelTheme?.textStyle;
+          final Text label = Text(labelText, style: labelStyle);
+
+          if (!widget.customInputWidget.fullSize) {
             return ListTile(
               onLongPress: () {
                 widget.customInputWidget.customPopupmenu?.tryOpen(context);
@@ -103,87 +86,56 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
               trailing: FractionallySizedBox(
                 widthFactor: 0.4,
                 child: TextField(
-                  controller: textEditingController,
-                  onChanged: (v) =>
-                      onChanged != null ? onChanged(v, bloc) : null,
-                  onSubmitted: (v) =>
-                      onSubmitted != null ? onSubmitted(v, bloc!) : null,
+                  controller: _textEditingController,
+                  onChanged: onChanged != null
+                      ? (v) => onChanged(v, context.read<DeviceStateBloc>())
+                      : null,
+                  onSubmitted: onSubmitted != null
+                      ? (v) => onSubmitted(v, context.read<DeviceStateBloc>())
+                      : null,
                   decoration: InputDecoration(
                     hintText: hintText,
-                    labelStyle:
-                        (widget.customInputWidget.customTheme
-                                as CustomInputWidgetTheme?)
-                            ?.labelTheme
-                            .textStyle,
+                    suffixText: widget.customInputWidget.suffix,
+                    labelStyle: labelStyle,
                     labelText: labelText,
                     floatingLabelBehavior: FloatingLabelBehavior.always,
                   ),
                 ),
               ),
             );
-          },
-        ),
-      );
-    } else {
-      return Container(
-        margin: const EdgeInsets.only(top: 10),
-        child: BlocBuilder<DataPointBloc, DataPointState>(
-          bloc: bloc,
-          builder: (context, state) {
-            TextEditingController textEditingController =
-                TextEditingController();
-            if (widget.customInputWidget.customInputDisplayConentType ==
-                CustomInputDisplayConentType.value) {
-              textEditingController.text = state.value.toString();
-            }
-            const onChanged = null;
-            final onSubmitted =
-                widget.customInputWidget.customInputSendMethod ==
-                    CustomInputSendMethod.onSubmitted
-                ? send
-                : null;
-            final hintText =
-                widget.customInputWidget.customInputDisplayConentType ==
-                    CustomInputDisplayConentType.hintText
-                ? state.value.toString()
-                : null;
-            final Text label =
-                widget.customInputWidget.label == null ||
-                    widget.customInputWidget.label!.isEmpty
-                ? Text(
-                    widget.customInputWidget.name,
-                    style:
-                        (widget.customInputWidget.customTheme
-                                as CustomInputWidgetTheme?)
-                            ?.labelTheme
-                            .textStyle,
-                  )
-                : Text(
-                    widget.customInputWidget.label!,
-                    style:
-                        (widget.customInputWidget.customTheme
-                                as CustomInputWidgetTheme?)
-                            ?.labelTheme
-                            .textStyle,
-                  );
-            return TextField(
-              controller: textEditingController,
-              onChanged: (v) => onChanged != null ? onChanged(v, bloc) : null,
-              onSubmitted: (v) =>
-                  onSubmitted != null ? onSubmitted(v, bloc!) : null,
+          }
+
+          return GestureDetector(
+            onLongPress: () {
+              widget.customInputWidget.customPopupmenu?.tryOpen(context);
+            },
+            child: TextField(
+              controller: _textEditingController,
+              onChanged: onChanged != null
+                  ? (v) => onChanged(v, context.read<DeviceStateBloc>())
+                  : null,
+              onSubmitted: onSubmitted != null
+                  ? (v) => onSubmitted(v, context.read<DeviceStateBloc>())
+                  : null,
               decoration: InputDecoration(
                 hintText: hintText,
+                suffixText: widget.customInputWidget.suffix,
                 label: label,
                 floatingLabelBehavior: FloatingLabelBehavior.always,
               ),
-            );
-          },
-        ),
-      );
-    }
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  void send(String value, DataPointBloc bloc) {
-    bloc.add(DataPointValueUpdateRequest(oldValue: value, value: value));
+  void send(String value, DeviceStateBloc bloc) {
+    bloc.add(
+      DeviceControlRequested(
+        value: value,
+        deviceId: widget.customInputWidget.dataPoint!,
+      ),
+    );
   }
 }

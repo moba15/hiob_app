@@ -10,8 +10,8 @@ _CustomMultiselectionWidget _$CustomMultiselectionWidgetFromJson(
   Map<String, dynamic> json,
 ) => _CustomMultiselectionWidget(
   type:
-      $enumDecodeNullable(_$CustomWidgetTypeDeprecatedEnumMap, json['type']) ??
-      CustomWidgetTypeDeprecated.multiselection,
+      $enumDecodeNullable(_$WidgetTypeEnumMap, json['type']) ??
+      WidgetType.multiselection,
   id: json['id'] as String,
   name: json['name'] as String,
   dataPoint: json['dataPoint'] as String?,
@@ -28,15 +28,15 @@ _CustomMultiselectionWidget _$CustomMultiselectionWidgetFromJson(
       : CustomPopupmenu.fromJson(
           json['customPopupmenu'] as Map<String, dynamic>,
         ),
-  customTheme: const _CustomMultiselectionThemeConverter().fromJson(
-    json['customTheme'] as Map<String, dynamic>?,
-  ),
+  customTheme: json['customTheme'] == null
+      ? null
+      : WidgetTheme.fromJson(json['customTheme'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CustomMultiselectionWidgetToJson(
   _CustomMultiselectionWidget instance,
 ) => <String, dynamic>{
-  'type': _$CustomWidgetTypeDeprecatedEnumMap[instance.type]!,
+  'type': _$WidgetTypeEnumMap[instance.type]!,
   'id': instance.id,
   'name': instance.name,
   'dataPoint': instance.dataPoint,
@@ -44,29 +44,22 @@ Map<String, dynamic> _$CustomMultiselectionWidgetToJson(
   'selections': instance.selections,
   'dropdownMenuMode': _$DropdownMenuModeEnumMap[instance.dropdownMenuMode]!,
   'customPopupmenu': instance.customPopupmenu,
-  'customTheme': const _CustomMultiselectionThemeConverter().toJson(
-    instance.customTheme,
-  ),
+  'customTheme': instance.customTheme,
 };
 
-const _$CustomWidgetTypeDeprecatedEnumMap = {
-  CustomWidgetTypeDeprecated.group: 'group',
-  CustomWidgetTypeDeprecated.alertDialog: 'alertDialog',
-  CustomWidgetTypeDeprecated.graph: 'graph',
-  CustomWidgetTypeDeprecated.colorPallete: 'colorPallete',
-  CustomWidgetTypeDeprecated.mediaPlayer: 'mediaPlayer',
-  CustomWidgetTypeDeprecated.input: 'input',
-  CustomWidgetTypeDeprecated.button: 'button',
-  CustomWidgetTypeDeprecated.webViewNew: 'webViewNew',
-  CustomWidgetTypeDeprecated.tableNew: 'tableNew',
-  CustomWidgetTypeDeprecated.valueNew: 'valueNew',
-  CustomWidgetTypeDeprecated.multiselection: 'multiselection',
-  CustomWidgetTypeDeprecated.slider: 'slider',
-  CustomWidgetTypeDeprecated.networkPlayer: 'networkPlayer',
-  CustomWidgetTypeDeprecated.colorPicker: 'colorPicker',
-  CustomWidgetTypeDeprecated.switchWidget: 'switchWidget',
-  CustomWidgetTypeDeprecated.divisionLine: 'divisionLine',
-  CustomWidgetTypeDeprecated.line: 'line',
+const _$WidgetTypeEnumMap = {
+  WidgetType.group: 'group',
+  WidgetType.input: 'input',
+  WidgetType.button: 'button',
+  WidgetType.webViewNew: 'webViewNew',
+  WidgetType.tableNew: 'tableNew',
+  WidgetType.valueNew: 'valueNew',
+  WidgetType.multiselection: 'multiselection',
+  WidgetType.slider: 'slider',
+  WidgetType.networkPlayer: 'networkPlayer',
+  WidgetType.colorPicker: 'colorPicker',
+  WidgetType.switchWidget: 'switchWidget',
+  WidgetType.divisionLine: 'divisionLine',
 };
 
 const _$DropdownMenuModeEnumMap = {

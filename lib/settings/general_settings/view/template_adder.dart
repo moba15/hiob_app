@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget_rework_wrapper.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
 import 'package:smart_home/customwidgets/view/custom_widget_tile.dart';
-import 'package:smart_home/customwidgets/widgets/custom_divisionline_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/view/cutsom_group_widget_tile.dart';
-import 'package:smart_home/customwidgets/widgets/view/settings/templates/custom_widget_template.dart';
 import 'package:smart_home/customwidgets/widgets/view/settings/templates/icon_picker.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
 import 'package:smart_home/repository/screen_repository.dart';
@@ -22,7 +20,7 @@ class TemplateAdder extends StatefulWidget {
   final Widget? toggle;
   final bool Function() isSaved;
   final Function(String name) save;
-  final Function(List<CustomWidgetWrapper>) addTemplates;
+  final Function(List<CustomWidget>) addTemplates;
   final IconWrapper? currentIconWrapper;
   final Function(CustomDivisionlineWidget) addLine;
   final Function(CustomGroupWidget) addGroup;
@@ -212,7 +210,7 @@ class _TemplateAdderState extends State<TemplateAdder> {
       builder: (context) => TemplateSelectionAlertDialog(
         screenManager: widget.screenManager,
         selected: widget.templates,
-        onSelect: (List<CustomWidgetWrapper> templates) {
+        onSelect: (List<CustomWidget> templates) {
           setState(() {
             widget.addTemplates(templates);
           });
@@ -345,34 +343,6 @@ class WidgetTemplateListPage extends StatelessWidget {
       },
       itemBuilder: (BuildContext context, int index) {
         if (widgetTemplates.length > index &&
-            widgetTemplates[index] is CustomWidgetWrapper) {
-          return Dismissible(
-            background: Container(
-              color: Colors.red,
-              alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
-            ),
-            secondaryBackground: Container(
-              color: Colors.red,
-              alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
-            ),
-            direction: DismissDirection.endToStart,
-            onDismissed: (d) => removeTemplate(index),
-            key: ValueKey(widgetTemplates[index]),
-            child: CustomWidgetTemplateTile(
-              toggleSelect: null,
-              customWidget: widgetTemplates[index],
-              customWidgetManager: context.read<CustomWidgetRepository>(),
-            ),
-          );
-        } else if (widgetTemplates.length > index &&
             widgetTemplates[index] is CustomGroupWidget) {
           return Dismissible(
             key: ValueKey(widgetTemplates[index]),
@@ -393,11 +363,13 @@ class WidgetTemplateListPage extends StatelessWidget {
                 child: const Icon(Icons.delete_forever),
               ),
             ),
+            direction: DismissDirection.endToStart,
             child: CustomGroupWidgetTile(
               customGroupWidget: widgetTemplates[index],
             ),
           );
-        } else {
+        } else if (widgetTemplates.length > index &&
+            widgetTemplates[index] is CustomDivisionlineWidget) {
           return Dismissible(
             background: Container(
               color: Colors.red,
@@ -427,6 +399,36 @@ class WidgetTemplateListPage extends StatelessWidget {
               ),
             ),
           );
+        } else if (widgetTemplates.length > index &&
+            widgetTemplates[index] is CustomWidget) {
+          return Dismissible(
+            background: Container(
+              color: Colors.red,
+              alignment: Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
+                child: const Icon(Icons.delete_forever),
+              ),
+            ),
+            secondaryBackground: Container(
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              child: Container(
+                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
+                child: const Icon(Icons.delete_forever),
+              ),
+            ),
+            direction: DismissDirection.endToStart,
+            onDismissed: (d) => removeTemplate(index),
+            key: ValueKey(widgetTemplates[index]),
+            child: CustomWidgetTemplateTile(
+              toggleSelect: null,
+              customWidget: widgetTemplates[index],
+              customWidgetManager: context.read<CustomWidgetRepository>(),
+            ),
+          );
+        } else {
+          return SizedBox.shrink(key: ValueKey(index));
         }
       },
     );
