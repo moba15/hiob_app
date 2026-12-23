@@ -343,34 +343,6 @@ class WidgetTemplateListPage extends StatelessWidget {
       },
       itemBuilder: (BuildContext context, int index) {
         if (widgetTemplates.length > index &&
-            widgetTemplates[index] is CustomWidget) {
-          return Dismissible(
-            background: Container(
-              color: Colors.red,
-              alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
-            ),
-            secondaryBackground: Container(
-              color: Colors.red,
-              alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
-            ),
-            direction: DismissDirection.endToStart,
-            onDismissed: (d) => removeTemplate(index),
-            key: ValueKey(widgetTemplates[index]),
-            child: CustomWidgetTemplateTile(
-              toggleSelect: null,
-              customWidget: widgetTemplates[index],
-              customWidgetManager: context.read<CustomWidgetRepository>(),
-            ),
-          );
-        } else if (widgetTemplates.length > index &&
             widgetTemplates[index] is CustomGroupWidget) {
           return Dismissible(
             key: ValueKey(widgetTemplates[index]),
@@ -391,11 +363,13 @@ class WidgetTemplateListPage extends StatelessWidget {
                 child: const Icon(Icons.delete_forever),
               ),
             ),
+            direction: DismissDirection.endToStart,
             child: CustomGroupWidgetTile(
               customGroupWidget: widgetTemplates[index],
             ),
           );
-        } else {
+        } else if (widgetTemplates.length > index &&
+            widgetTemplates[index] is CustomDivisionlineWidget) {
           return Dismissible(
             background: Container(
               color: Colors.red,
@@ -425,6 +399,36 @@ class WidgetTemplateListPage extends StatelessWidget {
               ),
             ),
           );
+        } else if (widgetTemplates.length > index &&
+            widgetTemplates[index] is CustomWidget) {
+          return Dismissible(
+            background: Container(
+              color: Colors.red,
+              alignment: Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
+                child: const Icon(Icons.delete_forever),
+              ),
+            ),
+            secondaryBackground: Container(
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              child: Container(
+                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
+                child: const Icon(Icons.delete_forever),
+              ),
+            ),
+            direction: DismissDirection.endToStart,
+            onDismissed: (d) => removeTemplate(index),
+            key: ValueKey(widgetTemplates[index]),
+            child: CustomWidgetTemplateTile(
+              toggleSelect: null,
+              customWidget: widgetTemplates[index],
+              customWidgetManager: context.read<CustomWidgetRepository>(),
+            ),
+          );
+        } else {
+          return SizedBox.shrink(key: ValueKey(index));
         }
       },
     );

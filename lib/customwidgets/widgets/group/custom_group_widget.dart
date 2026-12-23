@@ -176,9 +176,4 @@ class CustomGroupWidget extends CustomWidget {
   void removeTemplateAtIndex(int index) {
     templates.removeAt(index);
   }
-
-  @override
-  set name(String n) {
-    //TODO ? what is that?
-  }
 }

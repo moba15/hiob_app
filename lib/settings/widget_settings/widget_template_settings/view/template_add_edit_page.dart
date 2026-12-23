@@ -50,13 +50,18 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
     super.initState();
     WidgetRegistry.ensureInitialized();
 
-    final initialType = widget.preSelectedTemplate?.type ?? WidgetType.button;
-    _selectedManifest =
-        WidgetRegistry.getByType(initialType) ??
-        WidgetRegistry.getByType(WidgetType.button)!;
+    final preSelected = widget.preSelectedTemplate;
+    final matchedManifest = preSelected != null
+        ? WidgetRegistry.getByType(preSelected.type)
+        : null;
 
-    _currentWidget =
-        widget.preSelectedTemplate ?? _selectedManifest.createDefault();
+    if (preSelected != null && matchedManifest != null) {
+      _selectedManifest = matchedManifest;
+      _currentWidget = preSelected;
+    } else {
+      _selectedManifest = WidgetRegistry.getByType(WidgetType.button)!;
+      _currentWidget = _selectedManifest.createDefault();
+    }
     _nameController.value = TextEditingValue(text: _currentWidget.name);
     _oldJSON = jsonEncode(_currentWidget.toJson());
     customWidgetBlocCubit = CustomWidgetBlocCubit();

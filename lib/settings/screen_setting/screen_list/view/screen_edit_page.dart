@@ -299,7 +299,15 @@ class ScreenWidgetTemplateListPage extends StatelessWidget {
         );
       },
       itemBuilder: (BuildContext context, int index) {
-        if (templates.length > index && templates[index] is CustomWidget) {
+        if (templates.length > index && templates[index] is CustomGroupWidget) {
+          return Dismissible(
+            key: ValueKey(templates[index]),
+            onDismissed: (d) =>
+                screen.removeWidgetTemplate(screenManager, templates[index]),
+            child: CustomGroupWidgetTile(customGroupWidget: templates[index]),
+          );
+        } else if (templates.length > index &&
+            templates[index] is CustomWidget) {
           return Dismissible(
             background: Container(
               color: Colors.red,
@@ -328,12 +336,7 @@ class ScreenWidgetTemplateListPage extends StatelessWidget {
             ),
           );
         } else {
-          return Dismissible(
-            key: ValueKey(templates[index]),
-            onDismissed: (d) =>
-                screen.removeWidgetTemplate(screenManager, templates[index]),
-            child: CustomGroupWidgetTile(customGroupWidget: templates[index]),
-          );
+          return SizedBox.shrink(key: ValueKey(index));
         }
       },
     );
