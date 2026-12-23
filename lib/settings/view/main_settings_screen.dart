@@ -151,7 +151,7 @@ class MainSettingsScreen extends StatelessWidget {
                 context: context,
                 applicationName: "HIoB",
                 applicationVersion: context.read<MetadataService>().version,
-                applicationLegalese: "LICENCE MIT",
+                applicationLegalese: "MPL-2.0 license",
                 applicationIcon: const Icon(Icons.smartphone_sharp),
               ),
             },

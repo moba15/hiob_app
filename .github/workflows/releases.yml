@@ -81,7 +81,8 @@ jobs:
         with:
           name: release-appbundle-${{ matrix.flavor }}
           path: build/app/outputs/bundle/${{ matrix.flavor }}Release/app-${{ matrix.flavor }}-release.aab
-          compression-level: 1
+          compression-level: 0
+        
   build-apk:
     runs-on: ubuntu-22.04
     strategy:

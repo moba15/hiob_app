@@ -173,28 +173,45 @@ class _BootstrapAppState extends State<_BootstrapApp> {
               DeviceStateBloc(deviceService: _container!.deviceManager),
         ),
       ],
-      child: MultiProvider(
-        providers: [
-          Provider.value(value: _container!),
-          Provider.value(value: _container!.fileManager),
-          Provider<DeviceServiceInterface>.value(
-            value: _container!.deviceManager,
-          ),
-          Provider<ConnectionServiceInterface>.value(
-            value: _container!.connectionService,
-          ),
-          Provider.value(value: _container!.ioBrokerManager),
-          Provider.value(value: _container!.generalRepository),
-          Provider.value(value: _container!.loggingService),
-          Provider.value(value: _container!.customWidgetRepository),
-          Provider.value(value: _container!.screenRepository),
-          Provider.value(value: _container!.settingsSyncManager),
-          Provider.value(value: _container!.themeRepository),
-          Provider.value(value: _container!.notificationManager),
-          Provider.value(value: _container!.connectionService),
-        ],
+      child: AppServiceProviders(
+        container: _container!,
         child: App(screenManager: _container!.screenRepository),
       ),
+    );
+  }
+}
+
+class AppServiceProviders extends StatelessWidget {
+  final ServiceContainer container;
+  final Widget child;
+
+  const AppServiceProviders({
+    super.key,
+    required this.container,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider.value(value: container),
+        Provider.value(value: container.fileManager),
+        Provider<DeviceServiceInterface>.value(value: container.deviceManager),
+        Provider<ConnectionServiceInterface>.value(
+          value: container.connectionService,
+        ),
+        Provider.value(value: container.ioBrokerManager),
+        Provider.value(value: container.generalRepository),
+        Provider.value(value: container.loggingService),
+        Provider.value(value: container.metadataService),
+        Provider.value(value: container.customWidgetRepository),
+        Provider.value(value: container.screenRepository),
+        Provider.value(value: container.settingsSyncManager),
+        Provider.value(value: container.themeRepository),
+        Provider.value(value: container.notificationManager),
+      ],
+      child: child,
     );
   }
 }

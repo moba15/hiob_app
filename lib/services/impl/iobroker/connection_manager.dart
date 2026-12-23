@@ -143,7 +143,7 @@ class IoBrokerConnectionService
       case AppLifecycleState.resumed:
         if (!ioBConnected) {
           tries = 0;
-          // reconnect();
+          reconnect();
         }
         break;
       case AppLifecycleState.hidden:
