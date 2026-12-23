@@ -75,15 +75,27 @@ void main() {
               dataPoint: 'dp.m',
               selections: {'a': 'A'},
               customPopupmenu: CustomPopupmenu(
-                customWidgets: [
-                  CustomButtonWidget(id: 'pb1', name: 'Pop', dataPoint: 'dp.p'),
+                entries: [
+                  PopupmenuEntry.widget(
+                    CustomButtonWidget(
+                      id: 'pb1',
+                      name: 'Pop',
+                      dataPoint: 'dp.p',
+                    ),
+                  ),
                 ],
               ),
             );
             final clonedMulti = origMulti.clone() as CustomMultiselectionWidget;
             clonedMulti.selections['b'] = 'B';
-            clonedMulti.customPopupmenu?.customWidgets.add(
-              CustomButtonWidget(id: 'pb2', name: 'Pop2', dataPoint: 'dp.p2'),
+            clonedMulti.customPopupmenu?.entries.add(
+              PopupmenuEntry.widget(
+                CustomButtonWidget(
+                  id: 'pb2',
+                  name: 'Pop2',
+                  dataPoint: 'dp.p2',
+                ),
+              ),
             );
             expect(
               origMulti.selections.containsKey('b'),
@@ -91,7 +103,7 @@ void main() {
               reason: 'Mutating cloned selections must not mutate original',
             );
             expect(
-              origMulti.customPopupmenu?.customWidgets.length,
+              origMulti.customPopupmenu?.entries.length,
               1,
               reason:
                   'Mutating cloned customPopupmenu must not mutate original',
@@ -307,11 +319,13 @@ void main() {
               dataPoint: 'scene.active',
               selections: {'z': 'Night', 'a': 'Morning', 'm': 'Evening'},
               customPopupmenu: CustomPopupmenu(
-                customWidgets: [
-                  CustomSwitchWidget(
-                    id: 'p1',
-                    name: 'Override',
-                    dataPoint: 'scene.override',
+                entries: [
+                  PopupmenuEntry.widget(
+                    CustomSwitchWidget(
+                      id: 'p1',
+                      name: 'Override',
+                      dataPoint: 'scene.override',
+                    ),
                   ),
                 ],
               ),
@@ -332,7 +346,7 @@ void main() {
               'Night',
               'Morning',
             ]);
-            expect(restored.customPopupmenu?.customWidgets, hasLength(1));
+            expect(restored.customPopupmenu?.entries, hasLength(1));
           },
         );
       },
@@ -475,21 +489,25 @@ void main() {
         final p1 = CustomButtonWidget(id: 'p1', name: 'P1', dataPoint: 'dp.1');
         final p2 = CustomButtonWidget(id: 'p2', name: 'P2', dataPoint: 'dp.2');
         final p3 = CustomButtonWidget(id: 'p3', name: 'P3', dataPoint: 'dp.3');
-        final popup = CustomPopupmenu(customWidgets: [p1, p2, p3]);
+        final popup = CustomPopupmenu(
+          entries: [
+            PopupmenuEntry.widget(p1),
+            PopupmenuEntry.widget(p2),
+            PopupmenuEntry.widget(p3),
+          ],
+        );
 
         popup.reorder(0, 3);
-        expect(popup.customWidgets.map((w) => w.id).toList(), [
-          'p2',
-          'p3',
-          'p1',
-        ]);
+        expect(
+          popup.entries.map((e) => e.resolveWidget(null)?.id).toList(),
+          ['p2', 'p3', 'p1'],
+        );
 
         popup.reorder(2, 0);
-        expect(popup.customWidgets.map((w) => w.id).toList(), [
-          'p1',
-          'p2',
-          'p3',
-        ]);
+        expect(
+          popup.entries.map((e) => e.resolveWidget(null)?.id).toList(),
+          ['p1', 'p2', 'p3'],
+        );
       });
 
       // What: Verifies Screen.reorderWidgetTemplates updates widget order and

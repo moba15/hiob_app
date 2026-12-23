@@ -8,9 +8,9 @@ part of 'custom_popupmenu.dart';
 
 _CustomPopupmenu _$CustomPopupmenuFromJson(Map<String, dynamic> json) =>
     _CustomPopupmenu(
-      customWidgets: (json['customWidgets'] as List<dynamic>)
+      entries: (json['entries'] as List<dynamic>)
           .map(
-            (e) => const CustomWidgetConverter().fromJson(
+            (e) => const PopupmenuEntryConverter().fromJson(
               e as Map<String, dynamic>,
             ),
           )
@@ -19,7 +19,7 @@ _CustomPopupmenu _$CustomPopupmenuFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CustomPopupmenuToJson(_CustomPopupmenu instance) =>
     <String, dynamic>{
-      'customWidgets': instance.customWidgets
-          .map(const CustomWidgetConverter().toJson)
+      'entries': instance.entries
+          .map(const PopupmenuEntryConverter().toJson)
           .toList(),
     };

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
-import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/repository/custom_widget_repository.dart';
 
 class CutsomPopupmenuView extends StatelessWidget {
   final CustomPopupmenu customPopupmenu;
@@ -9,6 +9,17 @@ class CutsomPopupmenuView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    CustomWidgetRepository? customWidgetRepository;
+    try {
+      customWidgetRepository = context.read<CustomWidgetRepository>();
+    } on ProviderNotFoundException {
+      customWidgetRepository = null;
+    }
+    final resolvedWidgets = customPopupmenu.entries
+        .map((entry) => entry.resolveWidget(customWidgetRepository))
+        .nonNulls
+        .toList(growable: false);
+
     return DraggableScrollableSheet(
       expand: false,
       maxChildSize: 0.9,
@@ -34,7 +45,7 @@ class CutsomPopupmenuView extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: customPopupmenu.customWidgets
+              children: resolvedWidgets
                   .map((e) => Card(child: e.widget))
                   .toList(growable: false),
             ),

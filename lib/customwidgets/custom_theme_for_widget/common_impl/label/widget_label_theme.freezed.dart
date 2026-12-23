@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'widget_label_theme.dart';
@@ -9,6 +9,7 @@ part of 'widget_label_theme.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,7 +31,8 @@ $LabelThemeCopyWith<LabelTheme> get copyWith => _$LabelThemeCopyWithImpl<LabelTh
 
 @override
 String toString() {
-  return 'LabelTheme(id: $id, labelColor: $labelColor, labelFonSize: $labelFonSize, labelFontWeight: $labelFontWeight, labelFontStyle: $labelFontStyle)';
+  final _this = this as LabelTheme;
+  return 'LabelTheme(id: ${_this.id}, labelColor: ${_this.labelColor}, labelFonSize: ${_this.labelFonSize}, labelFontWeight: ${_this.labelFontWeight}, labelFontStyle: ${_this.labelFontStyle})';
 }
 
 
@@ -59,12 +61,12 @@ class _$LabelThemeCopyWithImpl<$Res>
 /// Create a copy of LabelTheme
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? labelColor = freezed,Object? labelFonSize = freezed,Object? labelFontWeight = freezed,Object? labelFontStyle = freezed,}) {
-  return _then(_self.copyWith(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,labelColor: freezed == labelColor ? _self.labelColor : labelColor // ignore: cast_nullable_to_non_nullable
-as Color?,labelFonSize: freezed == labelFonSize ? _self.labelFonSize : labelFonSize // ignore: cast_nullable_to_non_nullable
-as double?,labelFontWeight: freezed == labelFontWeight ? _self.labelFontWeight : labelFontWeight // ignore: cast_nullable_to_non_nullable
-as FontWeight?,labelFontStyle: freezed == labelFontStyle ? _self.labelFontStyle : labelFontStyle // ignore: cast_nullable_to_non_nullable
+  return _then(LabelTheme(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,freezed == labelColor ? _self.labelColor : labelColor // ignore: cast_nullable_to_non_nullable
+as Color?,freezed == labelFonSize ? _self.labelFonSize : labelFonSize // ignore: cast_nullable_to_non_nullable
+as double?,freezed == labelFontWeight ? _self.labelFontWeight : labelFontWeight // ignore: cast_nullable_to_non_nullable
+as FontWeight?,freezed == labelFontStyle ? _self.labelFontStyle : labelFontStyle // ignore: cast_nullable_to_non_nullable
 as FontStyle?,
   ));
 }
@@ -230,7 +232,7 @@ Map<String, dynamic> toJson() {
 
 @override
 String toString() {
-  return 'LabelTheme(id: $id, labelColor: $labelColor, labelFonSize: $labelFonSize, labelFontWeight: $labelFontWeight, labelFontStyle: $labelFontStyle)';
+    return 'LabelTheme(id: $id, labelColor: $labelColor, labelFonSize: $labelFonSize, labelFontWeight: $labelFontWeight, labelFontStyle: $labelFontStyle)';
 }
 
 

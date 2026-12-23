@@ -8,6 +8,7 @@ import 'package:smart_home/customwidgets/view/custom_widget_tile.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
 import 'package:smart_home/settings/widget_settings/widget_template_settings/view/template_add_edit_page.dart';
 import 'package:smart_home/utils/theme.dart';
+import 'package:smart_home/utils/widgets/template_adder/template_adder.dart';
 
 class CustomPopupmenuSettingsView extends StatefulWidget {
   final CustomWidget customWidget;
@@ -33,7 +34,7 @@ class _CustomPopupmenuSettingsViewState
     return Column(
       children: [
         InputFieldContainer.inputContainer(
-          child: const Text("Widgtes", style: TextStyle(fontSize: 15)),
+          child: const Text("Widgets", style: TextStyle(fontSize: 15)),
         ),
         ReorderableListView(
           shrinkWrap: true,
@@ -42,10 +43,11 @@ class _CustomPopupmenuSettingsViewState
             setState(() {
               widget.customPopupmenu.reorder(oldIndex, newIndex);
             });
+            c.update(widget.customWidget);
           },
           children: [..._widgetList(customWidgetManager: customWidgetManager)],
         ),
-        _addWidgetButton(customWidgetManager: customWidgetManager),
+        _actionButtons(customWidgetManager: customWidgetManager),
       ],
     );
   }
@@ -54,10 +56,17 @@ class _CustomPopupmenuSettingsViewState
     required final CustomWidgetRepository customWidgetManager,
   }) {
     List<Widget> list = [];
-    for (CustomWidget customWidget in widget.customPopupmenu.customWidgets) {
+    for (int i = 0; i < widget.customPopupmenu.entries.length; i++) {
+      final entry = widget.customPopupmenu.entries[i];
+      final key = ValueKey(
+        entry.when(
+          widget: (w) => 'widget_${w.id}_$i',
+          reference: (ref) => 'ref_${ref}_$i',
+        ),
+      );
       list.add(
         Dismissible(
-          key: ValueKey(customWidget.id),
+          key: key,
           background: Container(
             color: Colors.red,
             alignment: Alignment.centerLeft,
@@ -76,14 +85,59 @@ class _CustomPopupmenuSettingsViewState
           ),
           onDismissed: (d) {
             setState(() {
+              widget.customPopupmenu.entries.remove(entry);
               c.update(widget.customWidget);
-              widget.customPopupmenu.customWidgets.remove(customWidget);
             });
           },
-          child: CustomWidgetTemplateTile(
-            customWidget: customWidget,
-            customWidgetManager: customWidgetManager,
-            toggleSelect: null,
+          child: entry.when(
+            widget: (inlineWidget) => CustomWidgetTemplateTile(
+              customWidget: inlineWidget,
+              customWidgetManager: customWidgetManager,
+              toggleSelect: null,
+              onSave: (updatedWidget) {
+                setState(() {
+                  final index = widget.customPopupmenu.entries.indexOf(entry);
+                  if (index != -1) {
+                    widget.customPopupmenu.entries[index] =
+                        PopupmenuEntry.widget(updatedWidget);
+                  }
+                });
+                c.update(widget.customWidget);
+              },
+            ),
+            reference: (referenceId) {
+              final resolvedWidget = entry.resolveWidget(customWidgetManager);
+              if (resolvedWidget == null) {
+                return ListTile(
+                  leading: const Icon(Icons.link_off, color: Colors.orange),
+                  title: const Text("Missing linked widget"),
+                  subtitle: Text("ID: $referenceId"),
+                );
+              }
+              return ListTile(
+                leading: const Tooltip(
+                  message: "Linked global widget",
+                  child: Icon(Icons.link),
+                ),
+                title: Text(resolvedWidget.name),
+                subtitle: Text("${resolvedWidget.type.name} • Linked"),
+                trailing: const Icon(Icons.arrow_forward_ios_sharp),
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (c) => TemplateAddPage(
+                        customWidgetManager: customWidgetManager,
+                        preSelectedTemplate: resolvedWidget,
+                      ),
+                    ),
+                  );
+                  if (mounted) {
+                    setState(() {});
+                  }
+                },
+              );
+            },
           ),
         ),
       );
@@ -91,19 +145,36 @@ class _CustomPopupmenuSettingsViewState
     return list;
   }
 
-  Widget _addWidgetButton({
+  Widget _actionButtons({
     required final CustomWidgetRepository customWidgetManager,
   }) {
-    return OutlinedButton(
-      onPressed: () => _onAddPress(customWidgetManager: customWidgetManager),
-      child: const Text("Add Widget"),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () =>
+                _onAddPress(customWidgetManager: customWidgetManager),
+            icon: const Icon(Icons.add),
+            label: const Text("Add Widget"),
+          ),
+          OutlinedButton.icon(
+            onPressed: () =>
+                _onLinkExistingPress(customWidgetManager: customWidgetManager),
+            icon: const Icon(Icons.link),
+            label: const Text("Link Existing Widget"),
+          ),
+        ],
+      ),
     );
   }
 
   void _onAddPress({
     required final CustomWidgetRepository customWidgetManager,
   }) {
-    //TODO Open
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -117,16 +188,65 @@ class _CustomPopupmenuSettingsViewState
     );
   }
 
-  _onWidgetSave(CustomWidget p1) {
-    if (p1 is CustomWidget) {
-      setState(() {
-        widget.customPopupmenu.customWidgets.add(p1);
-      });
-      c.update(widget.customWidget);
-    } else {
-      throw ErrorDescription(
-        "This is only supported for the new type of widgets",
+  void _onLinkExistingPress({
+    required final CustomWidgetRepository customWidgetManager,
+  }) {
+    final alreadyLinkedIds = widget.customPopupmenu.entries
+        .map((e) => e.when(widget: (_) => null, reference: (id) => id))
+        .nonNulls
+        .toSet();
+
+    final excludedTemplates = customWidgetManager.templates
+        .where(
+          (t) =>
+              t.id == widget.customWidget.id ||
+              alreadyLinkedIds.contains(t.id),
+        )
+        .toList();
+
+    final hasLinkableTemplates = customWidgetManager.templates.any(
+      (t) =>
+          t.type != WidgetType.group &&
+          t.id != widget.customWidget.id &&
+          !alreadyLinkedIds.contains(t.id),
+    );
+
+    if (!hasLinkableTemplates) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No other global widgets available to link"),
+        ),
       );
+      return;
     }
+
+    showDialog(
+      context: context,
+      builder: (context) => TemplateSelectionAlertDialog(
+        screenManager: customWidgetManager.screenManager,
+        selected: excludedTemplates,
+        filter: (t) =>
+            t.id != widget.customWidget.id && !alreadyLinkedIds.contains(t.id),
+        selectButton: "Link",
+        onSelect: (List<CustomWidget> templates) {
+          setState(() {
+            for (final template in templates) {
+              final entry = PopupmenuEntry.reference(template.id);
+              if (!widget.customPopupmenu.entries.contains(entry)) {
+                widget.customPopupmenu.entries.add(entry);
+              }
+            }
+          });
+          c.update(widget.customWidget);
+        },
+      ),
+    );
+  }
+
+  void _onWidgetSave(CustomWidget p1) {
+    setState(() {
+      widget.customPopupmenu.entries.add(PopupmenuEntry.widget(p1));
+    });
+    c.update(widget.customWidget);
   }
 }

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'async_search_cubit.dart';
@@ -9,6 +9,7 @@ part of 'async_search_cubit.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AsyncSearchState<T> {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AsyncSearchState<T>);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AsyncSearchState<T>);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AsyncSearchState<$T>()';
+    return 'AsyncSearchState<$T>()';
 }
 
 
@@ -203,7 +204,7 @@ class InitalAsyncSearchState<T> implements AsyncSearchState<T> {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InitalAsyncSearchState<T>);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InitalAsyncSearchState<T>);
 }
 
 
@@ -212,7 +213,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AsyncSearchState<$T>.initial()';
+    return 'AsyncSearchState<$T>.initial()';
 }
 
 
@@ -235,7 +236,7 @@ class LoadingAsyncSearchState<T> implements AsyncSearchState<T> {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadingAsyncSearchState<T>);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadingAsyncSearchState<T>);
 }
 
 
@@ -244,7 +245,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AsyncSearchState<$T>.loading()';
+    return 'AsyncSearchState<$T>.loading()';
 }
 
 
@@ -272,16 +273,18 @@ $ErrorAsyncSearchStateCopyWith<T, ErrorAsyncSearchState<T>> get copyWith => _$Er
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ErrorAsyncSearchState<T>&&(identical(other.errorMsg, errorMsg) || other.errorMsg == errorMsg));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ErrorAsyncSearchState<T>&&(identical(other.errorMsg, errorMsg) || other.errorMsg == errorMsg));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,errorMsg);
+int get hashCode {
+    return Object.hash(runtimeType,errorMsg);
+}
 
 @override
 String toString() {
-  return 'AsyncSearchState<$T>.error(errorMsg: $errorMsg)';
+    return 'AsyncSearchState<$T>.error(errorMsg: $errorMsg)';
 }
 
 
@@ -323,7 +326,7 @@ as String,
 
 
 class LoadedAsyncSearchState<T> implements AsyncSearchState<T> {
-  const LoadedAsyncSearchState({required final  List<T> objects}): _objects = objects;
+  const LoadedAsyncSearchState({required  List<T> objects}): _objects = objects;
   
 
  final  List<T> _objects;
@@ -344,16 +347,18 @@ $LoadedAsyncSearchStateCopyWith<T, LoadedAsyncSearchState<T>> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadedAsyncSearchState<T>&&const DeepCollectionEquality().equals(other._objects, _objects));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadedAsyncSearchState<T>&&const DeepCollectionEquality().equals(other.objects, _objects));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_objects));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_objects));
+}
 
 @override
 String toString() {
-  return 'AsyncSearchState<$T>.loaded(objects: $objects)';
+    return 'AsyncSearchState<$T>.loaded(objects: $objects)';
 }
 
 

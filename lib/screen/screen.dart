@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
@@ -190,14 +191,45 @@ class Screen {
 
   void onTemplateRemove(CustomWidget customWidgetTemplate) {}
 
-  List<String> getDependentDataPoints() {
-    List<String> dataPoints = [];
-    List<CustomWidget> customWidgtes = widgetTemplates
-        .whereType<CustomWidget>()
-        .map((t) => t)
-        .toList();
-    for (CustomWidget c in customWidgtes) {
-      dataPoints.addAll(c.dependentDataPoints);
+  List<String> getDependentDataPoints({CustomWidgetRepository? repository}) {
+    final List<String> dataPoints = [];
+    final Set<String> visitedWidgetIds = {};
+    final Set<CustomPopupmenu> visitedPopupmenus =
+        Set<CustomPopupmenu>.identity();
+    final Set<CustomGroupWidget> visitedGroups =
+        Set<CustomGroupWidget>.identity();
+
+    void collect(CustomWidget widget) {
+      if (widget is CustomGroupWidget) {
+        if (!visitedGroups.add(widget)) {
+          return;
+        }
+        for (final child in widget.templates.whereType<CustomWidget>()) {
+          collect(child);
+        }
+        return;
+      }
+
+      if (!visitedWidgetIds.add(widget.id)) {
+        return;
+      }
+
+      dataPoints.addAll(widget.dependentDataPoints);
+
+      if (widget.customPopupmenu != null) {
+        dataPoints.addAll(
+          widget.customPopupmenu!.getDependentDataPoints(
+            repository: repository,
+            visitedWidgetIds: visitedWidgetIds,
+            visitedPopupmenus: visitedPopupmenus,
+            visitedGroups: visitedGroups,
+          ),
+        );
+      }
+    }
+
+    for (final CustomWidget c in widgetTemplates.whereType<CustomWidget>()) {
+      collect(c);
     }
 
     return dataPoints;

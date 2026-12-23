@@ -162,7 +162,7 @@ void main() {
           expect(sw.label, 'Kitchen');
           expect(sw.sendIfOn, 'ON');
           expect(sw.sendIfOff, 'OFF');
-          expect(sw.customPopupmenu?.customWidgets, hasLength(1));
+          expect(sw.customPopupmenu?.entries, hasLength(1));
           expect(sw.customTheme?.id, 'theme-1');
 
           final again =
@@ -172,7 +172,7 @@ void main() {
           expect(again!.sendIfOn, 'ON');
           expect(again.sendIfOff, 'OFF');
           expect(again.customTheme?.id, 'theme-1');
-          expect(again.customPopupmenu?.customWidgets, hasLength(1));
+          expect(again.customPopupmenu?.entries, hasLength(1));
         },
       );
 
@@ -210,7 +210,7 @@ void main() {
             sl.customSliderWidgetUpdateStrategy,
             CustomSliderWidgetUpdateStrategy.onChange,
           );
-          expect(sl.customPopupmenu?.customWidgets, hasLength(1));
+          expect(sl.customPopupmenu?.entries, hasLength(1));
           expect(sl.customTheme?.id, 'theme-1');
 
           final again =
@@ -252,7 +252,7 @@ void main() {
           expect(btn.dataPoint, 'door.open');
           expect(btn.label, 'Front Door');
           expect(btn.buttonLabel, 'Unlock');
-          expect(btn.customPopupmenu?.customWidgets, hasLength(1));
+          expect(btn.customPopupmenu?.entries, hasLength(1));
           expect(btn.customTheme?.id, 'theme-1');
 
           final again =
@@ -295,7 +295,7 @@ void main() {
           expect(val.suffix, ' °C');
           expect(val.round, 1);
           expect(val.valueMapper, {'0': 'Off', '1': 'On'});
-          expect(val.customPopupmenu?.customWidgets, hasLength(1));
+          expect(val.customPopupmenu?.entries, hasLength(1));
           expect(val.customTheme?.id, 'theme-1');
 
           final again =
@@ -346,7 +346,7 @@ void main() {
             inp.customInputDisplayConentType,
             CustomInputDisplayConentType.value,
           );
-          expect(inp.customPopupmenu?.customWidgets, hasLength(1));
+          expect(inp.customPopupmenu?.entries, hasLength(1));
           expect(inp.customTheme?.id, 'theme-1');
 
           final again =
@@ -524,7 +524,7 @@ void main() {
             'off': 'Off',
           });
           expect(ms.dropdownMenuMode, DropdownMenuMode.bottomSheet);
-          expect(ms.customPopupmenu?.customWidgets, hasLength(1));
+          expect(ms.customPopupmenu?.entries, hasLength(1));
 
           final again =
               WidgetFactory.fromJson(_jsonRoundTripMap(ms.toJson()))
@@ -760,24 +760,30 @@ void main() {
         'WFR-08: CustomWidgetConverter & CustomPopupmenu round-trip preserves order and nested children',
         () {
           final popup = CustomPopupmenu(
-            customWidgets: [
-              CustomSwitchWidget(
-                id: 'c1',
-                name: 'Child Switch',
-                dataPoint: 'dp.sw',
+            entries: [
+              PopupmenuEntry.widget(
+                CustomSwitchWidget(
+                  id: 'c1',
+                  name: 'Child Switch',
+                  dataPoint: 'dp.sw',
+                ),
               ),
-              CustomSliderWidget(
-                id: 'c2',
-                name: 'Child Slider',
-                dataPoint: 'dp.sl',
-                min: -5,
-                max: 25,
+              PopupmenuEntry.widget(
+                CustomSliderWidget(
+                  id: 'c2',
+                  name: 'Child Slider',
+                  dataPoint: 'dp.sl',
+                  min: -5,
+                  max: 25,
+                ),
               ),
-              CustomMultiselectionWidget(
-                id: 'c3',
-                name: 'Child Multi',
-                dataPoint: 'dp.ms',
-                selections: const {'k1': 'One', 'k2': 'Two'},
+              PopupmenuEntry.widget(
+                CustomMultiselectionWidget(
+                  id: 'c3',
+                  name: 'Child Multi',
+                  dataPoint: 'dp.ms',
+                  selections: const {'k1': 'One', 'k2': 'Two'},
+                ),
               ),
             ],
           );
@@ -785,11 +791,15 @@ void main() {
           final restored = CustomPopupmenu.fromJson(
             _jsonRoundTripMap(popup.toJson()),
           );
-          expect(restored.customWidgets, hasLength(3));
-          expect(restored.customWidgets[0], isA<CustomSwitchWidget>());
-          expect(restored.customWidgets[1], isA<CustomSliderWidget>());
-          expect(restored.customWidgets[2], isA<CustomMultiselectionWidget>());
-          expect(restored.customWidgets.map((w) => w.id).toList(), [
+          final restoredWidgets = restored.entries
+              .map((e) => e.resolveWidget(null))
+              .nonNulls
+              .toList();
+          expect(restoredWidgets, hasLength(3));
+          expect(restoredWidgets[0], isA<CustomSwitchWidget>());
+          expect(restoredWidgets[1], isA<CustomSliderWidget>());
+          expect(restoredWidgets[2], isA<CustomMultiselectionWidget>());
+          expect(restoredWidgets.map((w) => w.id).toList(), [
             'c1',
             'c2',
             'c3',

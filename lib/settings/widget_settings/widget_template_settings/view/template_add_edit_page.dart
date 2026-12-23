@@ -365,7 +365,7 @@ class __TemplateTabBarViewState extends State<_TemplateTabBarView>
       );
     } else if (currentTab == 1 && hasPopupmenu) {
       widget.customWidget.customPopupmenu ??= CustomPopupmenu(
-        customWidgets: [],
+        entries: [],
       );
       return CustomPopupmenuSettingsView(
         customWidget: widget.customWidget,

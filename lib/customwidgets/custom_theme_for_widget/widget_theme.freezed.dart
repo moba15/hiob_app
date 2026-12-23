@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'widget_theme.dart';
@@ -9,6 +9,7 @@ part of 'widget_theme.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,7 +31,8 @@ $WidgetThemeCopyWith<WidgetTheme> get copyWith => _$WidgetThemeCopyWithImpl<Widg
 
 @override
 String toString() {
-  return 'WidgetTheme(id: $id, labelTheme: $labelTheme, valueTheme: $valueTheme, dividerTheme: $dividerTheme, extras: $extras)';
+  final _this = this as WidgetTheme;
+  return 'WidgetTheme(id: ${_this.id}, labelTheme: ${_this.labelTheme}, valueTheme: ${_this.valueTheme}, dividerTheme: ${_this.dividerTheme}, extras: ${_this.extras})';
 }
 
 
@@ -59,7 +61,7 @@ class _$WidgetThemeCopyWithImpl<$Res>
 /// Create a copy of WidgetTheme
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? labelTheme = freezed,Object? valueTheme = freezed,Object? dividerTheme = freezed,Object? extras = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(WidgetTheme(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,labelTheme: freezed == labelTheme ? _self.labelTheme : labelTheme // ignore: cast_nullable_to_non_nullable
 as LabelTheme?,valueTheme: freezed == valueTheme ? _self.valueTheme : valueTheme // ignore: cast_nullable_to_non_nullable
@@ -254,7 +256,7 @@ Map<String, dynamic> toJson() {
 
 @override
 String toString() {
-  return 'WidgetTheme(id: $id, labelTheme: $labelTheme, valueTheme: $valueTheme, dividerTheme: $dividerTheme, extras: $extras)';
+    return 'WidgetTheme(id: $id, labelTheme: $labelTheme, valueTheme: $valueTheme, dividerTheme: $dividerTheme, extras: $extras)';
 }
 
 

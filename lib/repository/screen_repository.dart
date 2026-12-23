@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
@@ -216,21 +217,22 @@ class ScreenRepository {
   }
 
   List<String> getDependentDataPoints() {
-    List<String> dataPoints = [];
-    for (Screen s in screens) {
-      List<CustomWidget> customWidgtes = s.widgetTemplates
-          .whereType<CustomWidget>()
-          .map((t) => t)
-          .toList();
-      for (CustomWidget c in customWidgtes) {
-        dataPoints.addAll(c.dependentDataPoints);
-      }
-      List<CustomGroupWidget> customGroupWidget = s.widgetTemplates
-          .whereType<CustomGroupWidget>()
-          .map((t) => t)
-          .toList();
-      for (CustomGroupWidget group in customGroupWidget) {
-        getDependentDataPointsOfGroup(group, dataPoints);
+    final List<String> dataPoints = [];
+    final Set<String> visitedWidgetIds = {};
+    final Set<CustomPopupmenu> visitedPopupmenus =
+        Set<CustomPopupmenu>.identity();
+    final Set<CustomGroupWidget> visitedGroups =
+        Set<CustomGroupWidget>.identity();
+
+    for (final Screen s in screens) {
+      for (final CustomWidget c in s.widgetTemplates.whereType<CustomWidget>()) {
+        _collectWidgetDependentDataPoints(
+          c,
+          dataPoints,
+          visitedWidgetIds: visitedWidgetIds,
+          visitedPopupmenus: visitedPopupmenus,
+          visitedGroups: visitedGroups,
+        );
       }
     }
     return dataPoints;
@@ -238,21 +240,63 @@ class ScreenRepository {
 
   void getDependentDataPointsOfGroup(
     CustomGroupWidget group,
-    List<String> dataPoints,
-  ) {
-    List<CustomWidget> customWidgtes = group.templates
-        .whereType<CustomWidget>()
-        .map((t) => t)
-        .toList();
-    for (CustomWidget c in customWidgtes) {
-      dataPoints.addAll(c.dependentDataPoints);
+    List<String> dataPoints, {
+    Set<String>? visitedWidgetIds,
+    Set<CustomPopupmenu>? visitedPopupmenus,
+    Set<CustomGroupWidget>? visitedGroups,
+  }) {
+    final visitedIds = visitedWidgetIds ?? <String>{};
+    final visitedPopups = visitedPopupmenus ?? Set<CustomPopupmenu>.identity();
+    final visitedGroupSet = visitedGroups ?? Set<CustomGroupWidget>.identity();
+
+    if (!visitedGroupSet.add(group)) {
+      return;
     }
-    List<CustomGroupWidget> customGroupWidget = group.templates
-        .whereType<CustomGroupWidget>()
-        .map((t) => t)
-        .toList();
-    for (CustomGroupWidget newGroup in customGroupWidget) {
-      getDependentDataPointsOfGroup(newGroup, dataPoints);
+
+    for (final CustomWidget c in group.templates.whereType<CustomWidget>()) {
+      _collectWidgetDependentDataPoints(
+        c,
+        dataPoints,
+        visitedWidgetIds: visitedIds,
+        visitedPopupmenus: visitedPopups,
+        visitedGroups: visitedGroupSet,
+      );
+    }
+  }
+
+  void _collectWidgetDependentDataPoints(
+    CustomWidget widget,
+    List<String> dataPoints, {
+    required Set<String> visitedWidgetIds,
+    required Set<CustomPopupmenu> visitedPopupmenus,
+    required Set<CustomGroupWidget> visitedGroups,
+  }) {
+    if (widget is CustomGroupWidget) {
+      getDependentDataPointsOfGroup(
+        widget,
+        dataPoints,
+        visitedWidgetIds: visitedWidgetIds,
+        visitedPopupmenus: visitedPopupmenus,
+        visitedGroups: visitedGroups,
+      );
+      return;
+    }
+
+    if (!visitedWidgetIds.add(widget.id)) {
+      return;
+    }
+
+    dataPoints.addAll(widget.dependentDataPoints);
+
+    if (widget.customPopupmenu != null) {
+      dataPoints.addAll(
+        widget.customPopupmenu!.getDependentDataPoints(
+          repository: customWidgetManager,
+          visitedWidgetIds: visitedWidgetIds,
+          visitedPopupmenus: visitedPopupmenus,
+          visitedGroups: visitedGroups,
+        ),
+      );
     }
   }
 }

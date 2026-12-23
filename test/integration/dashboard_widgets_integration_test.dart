@@ -125,20 +125,24 @@ void main() {
           sendIfOn: 'ON',
           sendIfOff: 'OFF',
           customPopupmenu: CustomPopupmenu(
-            customWidgets: [
-              CustomSwitchWidget(
-                id: 'sw-child',
-                name: 'Popup Lamp',
-                dataPoint: 'light.popup',
-                sendIfOn: 'true',
-                sendIfOff: 'false',
+            entries: [
+              PopupmenuEntry.widget(
+                CustomSwitchWidget(
+                  id: 'sw-child',
+                  name: 'Popup Lamp',
+                  dataPoint: 'light.popup',
+                  sendIfOn: 'true',
+                  sendIfOff: 'false',
+                ),
               ),
-              CustomValueWidget(
-                id: 'val-child',
-                name: 'Popup Temp',
-                dataPoint: 'sensor.temp',
-                round: 1,
-                suffix: ' °C',
+              PopupmenuEntry.widget(
+                CustomValueWidget(
+                  id: 'val-child',
+                  name: 'Popup Temp',
+                  dataPoint: 'sensor.temp',
+                  round: 1,
+                  suffix: ' °C',
+                ),
               ),
             ],
           ),

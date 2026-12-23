@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'custom_value_widget.dart';
@@ -9,13 +9,14 @@ part of 'custom_value_widget.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CustomValueWidget {
 
- dynamic get isAbleToPopupMenu; dynamic get hasCustomTheme; WidgetType get type; set type(WidgetType value); String get id; set id(String value); String get name; set name(String value); String? get dataPoint; set dataPoint(String? value); String? get label; set label(String? value); Map<String, String> get valueMapper; set valueMapper(Map<String, String> value); int get round; set round(int value); String? get suffix; set suffix(String? value); String? get prefix; set prefix(String? value); CustomPopupmenu? get customPopupmenu; set customPopupmenu(CustomPopupmenu? value); WidgetTheme? get customTheme; set customTheme(WidgetTheme? value);
+ WidgetType get type; set type(WidgetType value); String get id; set id(String value); String get name; set name(String value); String? get dataPoint; set dataPoint(String? value); String? get label; set label(String? value); Map<String, String> get valueMapper; set valueMapper(Map<String, String> value); int get round; set round(int value); String? get suffix; set suffix(String? value); String? get prefix; set prefix(String? value); CustomPopupmenu? get customPopupmenu; set customPopupmenu(CustomPopupmenu? value); WidgetTheme? get customTheme; set customTheme(WidgetTheme? value);
 /// Create a copy of CustomValueWidget
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,7 +31,8 @@ $CustomValueWidgetCopyWith<CustomValueWidget> get copyWith => _$CustomValueWidge
 
 @override
 String toString() {
-  return 'CustomValueWidget(isAbleToPopupMenu: $isAbleToPopupMenu, hasCustomTheme: $hasCustomTheme, type: $type, id: $id, name: $name, dataPoint: $dataPoint, label: $label, valueMapper: $valueMapper, round: $round, suffix: $suffix, prefix: $prefix, customPopupmenu: $customPopupmenu, customTheme: $customTheme)';
+  final _this = this as CustomValueWidget;
+  return 'CustomValueWidget(isAbleToPopupMenu: ${_this.isAbleToPopupMenu}, hasCustomTheme: ${_this.hasCustomTheme}, type: ${_this.type}, id: ${_this.id}, name: ${_this.name}, dataPoint: ${_this.dataPoint}, label: ${_this.label}, valueMapper: ${_this.valueMapper}, round: ${_this.round}, suffix: ${_this.suffix}, prefix: ${_this.prefix}, customPopupmenu: ${_this.customPopupmenu}, customTheme: ${_this.customTheme})';
 }
 
 
@@ -59,7 +61,7 @@ class _$CustomValueWidgetCopyWithImpl<$Res>
 /// Create a copy of CustomValueWidget
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? name = null,Object? dataPoint = freezed,Object? label = freezed,Object? valueMapper = null,Object? round = null,Object? suffix = freezed,Object? prefix = freezed,Object? customPopupmenu = freezed,Object? customTheme = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CustomValueWidget(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as WidgetType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -266,7 +268,7 @@ Map<String, dynamic> toJson() {
 
 @override
 String toString() {
-  return 'CustomValueWidget(type: $type, id: $id, name: $name, dataPoint: $dataPoint, label: $label, valueMapper: $valueMapper, round: $round, suffix: $suffix, prefix: $prefix, customPopupmenu: $customPopupmenu, customTheme: $customTheme)';
+    return 'CustomValueWidget(type: $type, id: $id, name: $name, dataPoint: $dataPoint, label: $label, valueMapper: $valueMapper, round: $round, suffix: $suffix, prefix: $prefix, customPopupmenu: $customPopupmenu, customTheme: $customTheme)';
 }
 
 

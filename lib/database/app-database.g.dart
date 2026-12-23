@@ -1097,7 +1097,7 @@ class $$StatesTableTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StatesTableTable, StatesTableData>(table),
                   $$StatesTableTableReferences(db, table, e),
                 ),
               )
