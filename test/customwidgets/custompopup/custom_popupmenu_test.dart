@@ -551,31 +551,35 @@ void main() {
     });
 
     test('fromJson supports legacy customWidgets key and missing entries', () {
-      final legacyJson = <String, dynamic>{
-        'customWidgets': [
-          CustomSwitchWidget(
-            id: 'legacy-sw',
-            name: 'Legacy Switch',
-            dataPoint: 'dp.legacy.sw',
-          ).toJson(),
-          CustomValueWidget(
-            id: 'legacy-val',
-            name: 'Legacy Value',
-            dataPoint: 'dp.legacy.val',
-            customPopupmenu: CustomPopupmenu(
-              entries: [
-                PopupmenuEntry.widget(
-                  CustomSwitchWidget(
-                    id: 'nested-legacy',
-                    name: 'Nested',
-                    dataPoint: 'dp.nested',
-                  ),
-                ),
-              ],
-            ),
-          ).toJson(),
-        ],
-      };
+      final legacyJson =
+          jsonDecode(
+                jsonEncode({
+                  'customWidgets': [
+                    CustomSwitchWidget(
+                      id: 'legacy-sw',
+                      name: 'Legacy Switch',
+                      dataPoint: 'dp.legacy.sw',
+                    ).toJson(),
+                    CustomValueWidget(
+                      id: 'legacy-val',
+                      name: 'Legacy Value',
+                      dataPoint: 'dp.legacy.val',
+                      customPopupmenu: CustomPopupmenu(
+                        entries: [
+                          PopupmenuEntry.widget(
+                            CustomSwitchWidget(
+                              id: 'nested-legacy',
+                              name: 'Nested',
+                              dataPoint: 'dp.nested',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ).toJson(),
+                  ],
+                }),
+              )
+              as Map<String, dynamic>;
 
       // Simulate legacy nested popup key as well
       final secondWidgetJson =
