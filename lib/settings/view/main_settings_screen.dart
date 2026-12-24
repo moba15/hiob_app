@@ -6,6 +6,7 @@ import 'package:smart_home/custom_theme/settings/custom_theme_settings_page.dart
 import 'package:smart_home/l10n/app_localizations.dart' show AppLocalizations;
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
+import 'package:smart_home/services/logging/logging_service.dart';
 import 'package:smart_home/services/metadata/metadata_service.dart';
 import 'package:smart_home/settings/config_settings/view/config_settings_page.dart';
 import 'package:smart_home/settings/documenation/documentation_view.dart';
@@ -16,6 +17,7 @@ import 'package:smart_home/settings/view/screen_setting_screen.dart';
 import 'package:smart_home/ui/app_primitives.dart';
 import 'package:smart_home/ui/app_semantic_colors.dart';
 import 'package:smart_home/ui/app_tokens.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 import '../widget_settings/widget_template_settings/view/widget_template_list_page.dart';
 
@@ -215,7 +217,15 @@ class MainSettingsScreen extends StatelessWidget {
                   icon: Icon(Icons.receipt_long_outlined),
                 ),
                 trailing: const SettingsChevron(),
-                onTap: () => {throw UnimplementedError("Show logs screen")},
+                onTap: () => {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => TalkerScreen(
+                        talker: context.read<LoggingService>().talker,
+                      ),
+                    ),
+                  ),
+                },
               ),
             ],
           ),
