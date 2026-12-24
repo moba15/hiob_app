@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class DocumentationView extends StatefulWidget {
   final String currentPage;
@@ -17,20 +19,24 @@ class _DocumentationViewState extends State<DocumentationView> {
       appBar: AppBar(
         title: Text("Documentation ${widget.currentPage}"),
         actions: [
-          SizedBox(
-            height: 100,
-            width: 170,
-            child: DropdownButtonFormField<String>(
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceMd),
+            child: PopupMenuButton<String>(
               initialValue: selectedLanguage,
-              items: const [
-                DropdownMenuItem(value: "de", child: Text("Deutsch 🇩🇪")),
-                DropdownMenuItem(value: "en", child: Text("English 🇬🇧")),
-              ],
-              onChanged: (value) {
+              tooltip: "Language",
+              onSelected: (value) {
                 setState(() {
-                  selectedLanguage = value ?? "en";
+                  selectedLanguage = value;
                 });
               },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: "de", child: Text("Deutsch 🇩🇪")),
+                PopupMenuItem(value: "en", child: Text("English 🇬🇧")),
+              ],
+              child: StatusPill(
+                icon: Icons.language_rounded,
+                label: selectedLanguage == "de" ? "DE" : "EN",
+              ),
             ),
           ),
         ],
@@ -55,6 +61,7 @@ class _DocBody extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.hasData) {
           return Markdown(
+            padding: AppTokens.cardPadding,
             data: snapshot.data!,
             imageDirectory: "assets/documenation/docs/$language/",
             onTapLink: (text, href, title) {
@@ -64,7 +71,7 @@ class _DocBody extends StatelessWidget {
             },
           );
         }
-        return const CircularProgressIndicator();
+        return const Center(child: CircularProgressIndicator());
       },
     );
   }

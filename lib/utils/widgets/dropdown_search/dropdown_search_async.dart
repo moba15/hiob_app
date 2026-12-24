@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/widgets/dropdown_search/cubit/cubit/async_search_cubit.dart';
 
 class GroupedItems {}
@@ -50,26 +52,25 @@ class _DropdownSearchAsyncState<T> extends State<DropdownSearchAsync<T>> {
     if (cubit.state is InitalAsyncSearchState<T>) {
       cubit.loadInitialValues();
     }
-    return GestureDetector(
+    return InkWell(
       onTap: () => _onTap(cubit),
+      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
       child: InputDecorator(
-        decoration: InputDecoration(
-          hintText: "hintText",
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.grey),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 14,
+        decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppTokens.spaceMd,
+            vertical: AppTokens.spaceXs,
           ),
         ),
         child:
             widget.selectedObject ??
             ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceXs,
+              ),
               title: Text(widget.title),
               subtitle: Text(widget.subtitle),
-              trailing: const Icon(Icons.arrow_drop_down),
+              trailing: const Icon(Icons.expand_more_rounded),
             ),
       ),
     );
@@ -82,60 +83,95 @@ class _DropdownSearchAsyncState<T> extends State<DropdownSearchAsync<T>> {
       isDismissible: true,
       showDragHandle: true,
       enableDrag: true,
-
       builder: (context) {
         return DraggableScrollableSheet(
           expand: false,
+          initialChildSize: 0.7,
+          minChildSize: 0.4,
+          maxChildSize: 0.92,
           builder: (context, scrollController) {
-            return Column(
-              children: [
-                Gap(0),
-                TextFormField(
-                  initialValue: currentSearch,
-                  onChanged: (value) async {
-                    currentSearch = value;
-                    setState(() {});
-                    widget.onSearch(value);
-                  },
-                  onSaved: (newValue) {},
-                  onEditingComplete: () {},
-                  onFieldSubmitted: (a) {},
-                  decoration: InputDecoration(
-                    label: Text("Search"),
-                    hint: Text("Try searching with regex or wildcard"),
+            return Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceLg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    initialValue: currentSearch,
+                    onChanged: (value) async {
+                      currentSearch = value;
+                      setState(() {});
+                      widget.onSearch(value);
+                    },
+                    onSaved: (newValue) {},
+                    onEditingComplete: () {},
+                    onFieldSubmitted: (a) {},
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search_rounded),
+                      label: Text("Search"),
+                      hint: Text("Try searching with regex or wildcard"),
+                    ),
                   ),
-                ),
-                Gap(8),
-                widget.chipList ?? const SizedBox.shrink(),
-                Text("Result"),
-                BlocBuilder<AsyncSearchCubit<T>, AsyncSearchState<T>>(
-                  bloc: cubit,
-                  builder: (context, state) {
-                    if (state is LoadingAsyncSearchState<T> ||
-                        state is InitalAsyncSearchState<T>) {
-                      return Center(child: CircularProgressIndicator());
-                    } else if (state is ErrorAsyncSearchState<T>) {
-                      return Center(child: Text("Error: ${state.errorMsg}"));
-                    } else if (state is LoadedAsyncSearchState<T>) {
-                      items = state.objects;
-                      if (items.isEmpty) {
-                        return Center(child: Text("No results found"));
-                      }
-                      return Expanded(
-                        child: ListView.builder(
-                          controller: scrollController,
-                          itemCount: items.length,
-                          itemBuilder: (_, index) {
-                            final item = items[index];
-                            return widget.toWidget(item, currentSearch);
-                          },
-                        ),
-                      );
-                    }
-                    return Text("Error: Unknown state");
-                  },
-                ),
-              ],
+                  const Gap(AppTokens.spaceSm),
+                  widget.chipList ?? const SizedBox.shrink(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppTokens.spaceSm,
+                      horizontal: AppTokens.spaceXs,
+                    ),
+                    child: Text(
+                      "Result",
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: BlocBuilder<AsyncSearchCubit<T>, AsyncSearchState<T>>(
+                      bloc: cubit,
+                      builder: (context, state) {
+                        if (state is LoadingAsyncSearchState<T> ||
+                            state is InitalAsyncSearchState<T>) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        } else if (state is ErrorAsyncSearchState<T>) {
+                          return Center(
+                            child: Text("Error: ${state.errorMsg}"),
+                          );
+                        } else if (state is LoadedAsyncSearchState<T>) {
+                          items = state.objects;
+                          if (items.isEmpty) {
+                            return Center(
+                              child: Text(
+                                "No results found",
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            );
+                          }
+                          return ListView.separated(
+                            controller: scrollController,
+                            padding: const EdgeInsets.only(
+                              bottom: AppTokens.spaceXl,
+                            ),
+                            itemCount: items.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
+                            itemBuilder: (_, index) {
+                              final item = items[index];
+                              return widget.toWidget(item, currentSearch);
+                            },
+                          );
+                        }
+                        return const Center(child: Text("Error: Unknown state"));
+                      },
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );

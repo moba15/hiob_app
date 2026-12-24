@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/settings/screen_setting/screen_list/view/screen_edit_page.dart';
+import 'package:smart_home/ui/app_primitives.dart';
 
 import '../screen.dart';
 
@@ -21,9 +22,9 @@ class ScreenListTile extends StatelessWidget {
     return ListTile(
       key: ValueKey(screen.name),
       selected: selected,
-      leading: screen.iconWrapper.icon,
+      leading: AppIconBadge(icon: screen.iconWrapper.icon),
       title: Text(screen.name),
-      trailing: const Icon(Icons.arrow_forward_ios_sharp),
+      trailing: const SettingsChevron(),
       onTap: () => {
         Navigator.push(
           context,

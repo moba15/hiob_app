@@ -4,6 +4,7 @@ import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/view/settings/custom_group_widget_settings.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
+import 'package:smart_home/ui/app_primitives.dart';
 
 import '../../settings/widget_settings/widget_template_settings/view/template_add_edit_page.dart';
 
@@ -32,7 +33,7 @@ class CustomWidgetTemplateTile extends StatelessWidget {
     );
     return ListTile(
       title: Text(customWidget.name),
-      trailing: const Icon(Icons.arrow_forward_ios_sharp),
+      trailing: const SettingsChevron(),
       subtitle: Text(type.name),
       selected: selected,
       leading: selectedMode
