@@ -42,4 +42,6 @@ class LoggingService implements AppLogger {
   void configure({required CustomLoggerFilter filter}) {
     _talker.configure(filter: filter);
   }
+
+  Talker get talker => _talker;
 }
