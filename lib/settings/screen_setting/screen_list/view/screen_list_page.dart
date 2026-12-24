@@ -7,6 +7,8 @@ import 'package:smart_home/screen/screen.dart';
 import 'package:smart_home/screen/view/screen_tile.dart';
 import 'package:smart_home/services/service_container.dart';
 import 'package:smart_home/settings/screen_setting/screen_list/cubit/screen_list_cubit.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/icon_data_wrapper.dart';
 import '../../../../utils/list_status.dart';
 
@@ -23,7 +25,7 @@ class ScreenListPage extends StatelessWidget {
             onPressed: () {
               Navigator.popUntil(context, (route) => route.isFirst);
             },
-            icon: const Icon(Icons.home),
+            icon: const Icon(Icons.home_outlined),
           ),
         ],
       ),
@@ -78,32 +80,36 @@ class ScreensView extends StatelessWidget {
     return screens.isEmpty
         ? const Center(child: Text("Es konnten keine screens gefunden werden"))
         : ReorderableListView.builder(
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.spaceLg,
+              AppTokens.spaceMd,
+              AppTokens.spaceLg,
+              88,
+            ),
             itemCount: screens.length,
-            itemBuilder: (BuildContext c, int index) => Dismissible(
-              background: Container(
-                color: Colors.red,
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                  child: const Icon(Icons.delete_forever),
-                ),
-              ),
-              secondaryBackground: Container(
-                color: Colors.red,
-                alignment: Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                  child: const Icon(Icons.delete_forever),
-                ),
-              ),
-              direction: DismissDirection.endToStart,
-              onDismissed: (d) => {
-                context.read<ScreenRepository>().removeScreen(screens[index]),
-              },
+            itemBuilder: (BuildContext c, int index) => Padding(
               key: ValueKey(screens[index]),
-              child: ScreenListTile(
-                screen: screens[index],
-                screenManager: context.read<ScreenRepository>(),
+              padding: const EdgeInsets.only(bottom: AppTokens.spaceSm),
+              child: Dismissible(
+                background: DeleteSwipeBackground(
+                  alignment: Alignment.centerLeft,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                ),
+                secondaryBackground: DeleteSwipeBackground(
+                  alignment: Alignment.centerRight,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                ),
+                direction: DismissDirection.endToStart,
+                onDismissed: (d) => {
+                  context.read<ScreenRepository>().removeScreen(screens[index]),
+                },
+                key: ValueKey(screens[index]),
+                child: Card(
+                  child: ScreenListTile(
+                    screen: screens[index],
+                    screenManager: context.read<ScreenRepository>(),
+                  ),
+                ),
               ),
             ),
             onReorder: (oldIndex, newIndex) {
@@ -143,21 +149,23 @@ class _ScreenAddPageState extends State<ScreenAddPage> {
         onPressed: save,
         child: const Icon(Icons.save),
       ),
-      body: Center(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(left: 20.0, right: 20.0),
-              child: TextField(
+      body: ListView(
+        padding: AppTokens.pagePadding,
+        children: [
+          SettingsSection(
+            showDividers: false,
+            contentPadding: AppTokens.cardPadding,
+            children: [
+              TextField(
                 controller: nameController,
-                decoration: const InputDecoration(hintText: "Name"),
+                decoration: const InputDecoration(
+                  labelText: "Name",
+                  hintText: "Name",
+                ),
                 keyboardType: TextInputType.text,
               ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(left: 20.0, right: 20.0, top: 10),
-              child: IconPickerTemplate(
+              const SizedBox(height: AppTokens.spaceMd),
+              IconPickerTemplate(
                 onChange: (IconWrapper? iconWrapper) {
                   currentIconWrapper = iconWrapper;
                 },
@@ -168,9 +176,9 @@ class _ScreenAddPageState extends State<ScreenAddPage> {
                       iconData: Icons.home,
                     ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }

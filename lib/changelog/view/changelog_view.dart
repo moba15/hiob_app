@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:smart_home/services/cubit/manager_cubit.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class ChangeLogScreen extends StatelessWidget {
   const ChangeLogScreen({super.key});
@@ -17,15 +18,23 @@ class ChangeLogScreen extends StatelessWidget {
         child: const Icon(Icons.check),
       ),
       appBar: AppBar(
-        title: Text(
-          "What's new? ", //TODO ${manager.versionNumber}(${manager.buildNumber})",
+        title: const Text(
+          "What's new?", //TODO ${manager.versionNumber}(${manager.buildNumber})",
         ),
       ),
       body: FutureBuilder<String>(
         future: _loadChangelog(context),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
-            return Markdown(data: snapshot.data!);
+            return Markdown(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.spaceLg,
+                AppTokens.spaceLg,
+                AppTokens.spaceLg,
+                88,
+              ),
+              data: snapshot.data!,
+            );
           }
 
           if (snapshot.hasError) {

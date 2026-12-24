@@ -13,6 +13,8 @@ import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart
 import 'package:smart_home/customwidgets/registry/auto_settings_form.dart';
 import 'package:smart_home/customwidgets/registry/widget_manifest.dart';
 import 'package:smart_home/services/service_container.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 
 import '../../../../repository/custom_widget_repository.dart';
@@ -121,7 +123,7 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
               }
               Navigator.popUntil(context, (route) => route.isFirst);
             },
-            icon: const Icon(Icons.home),
+            icon: const Icon(Icons.home_outlined),
             tooltip: "Go Home",
           ),
         ],
@@ -141,84 +143,107 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
     final manifests = _availableManifests();
 
     return ListView(
+      padding: const EdgeInsets.only(top: AppTokens.spaceMd, bottom: 88),
       children: [
-        Container(
-          margin: const EdgeInsets.only(left: 20, right: 20, top: 10),
-          child: DropdownButtonFormField<WidgetType>(
-            items: [
-              for (final manifest in manifests)
-                DropdownMenuItem(
-                  value: manifest.widgetType,
-                  child: Row(
-                    children: [
-                      Icon(manifest.icon, size: 18),
-                      const Gap(8),
-                      Text(manifest.displayName),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceLg),
+          child: Card(
+            child: Padding(
+              padding: AppTokens.cardPadding,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<WidgetType>(
+                    decoration: const InputDecoration(labelText: "Widget Type"),
+                    items: [
+                      for (final manifest in manifests)
+                        DropdownMenuItem(
+                          value: manifest.widgetType,
+                          child: Row(
+                            children: [
+                              Icon(manifest.icon, size: 18),
+                              const Gap(8),
+                              Text(manifest.displayName),
+                            ],
+                          ),
+                        ),
                     ],
-                  ),
-                ),
-            ],
-            initialValue: _selectedManifest.widgetType,
-            onChanged: (WidgetType? type) {
-              if (type == null) return;
-              final nextManifest = WidgetRegistry.getByType(type);
-              if (nextManifest == null) return;
+                    initialValue: _selectedManifest.widgetType,
+                    onChanged: (WidgetType? type) {
+                      if (type == null) return;
+                      final nextManifest = WidgetRegistry.getByType(type);
+                      if (nextManifest == null) return;
 
-              setState(() {
-                _selectedManifest = nextManifest;
-                _formKey = GlobalKey<AutoSettingsFormState>();
-                if (widget.preSelectedTemplate != null &&
-                    widget.preSelectedTemplate!.type == type) {
-                  _currentWidget = widget.preSelectedTemplate!;
-                } else {
-                  _currentWidget = nextManifest.createDefault()
-                    ..name = _nameController.text;
-                }
-              });
-              customWidgetBlocCubit.update(_currentWidget);
-            },
-          ),
-        ),
-        Showcase(
-          key: _nameKey,
-          title: "Name",
-          description: "Der Name des Templates",
-          showArrow: true,
-          child: Container(
-            margin: const EdgeInsets.only(left: 20.0, right: 20.0, top: 10),
-            child: TextField(
-              controller: _nameController,
-              onChanged: (value) {
-                _currentWidget.name = value;
-                customWidgetBlocCubit.update(_currentWidget);
-              },
-              decoration: const InputDecoration(labelText: "Name"),
+                      setState(() {
+                        _selectedManifest = nextManifest;
+                        _formKey = GlobalKey<AutoSettingsFormState>();
+                        if (widget.preSelectedTemplate != null &&
+                            widget.preSelectedTemplate!.type == type) {
+                          _currentWidget = widget.preSelectedTemplate!;
+                        } else {
+                          _currentWidget = nextManifest.createDefault()
+                            ..name = _nameController.text;
+                        }
+                      });
+                      customWidgetBlocCubit.update(_currentWidget);
+                    },
+                  ),
+                  const Gap(AppTokens.spaceMd),
+                  Showcase(
+                    key: _nameKey,
+                    title: "Name",
+                    description: "Der Name des Templates",
+                    showArrow: true,
+                    child: TextField(
+                      controller: _nameController,
+                      onChanged: (value) {
+                        _currentWidget.name = value;
+                        customWidgetBlocCubit.update(_currentWidget);
+                      },
+                      decoration: const InputDecoration(labelText: "Name"),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+        const Gap(AppTokens.spaceMd),
         _TemplateTabBarView(
           manifest: _selectedManifest,
           customWidget: _currentWidget,
           formKey: _formKey,
         ),
-        const Gap(10),
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Divider(indent: 20.0, endIndent: 10.0, thickness: 1),
-            ),
-            Text("PREVIEW", style: TextStyle(fontSize: 20)),
-            Expanded(
-              child: Divider(indent: 10.0, endIndent: 20.0, thickness: 1),
-            ),
-          ],
+        const Gap(AppTokens.spaceLg),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceLg),
+          child: Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.spaceMd,
+                ),
+                child: Text(
+                  "Preview",
+                  style: context.textTheme.labelLarge?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
         ),
-        BlocBuilder<CustomWidgetBlocCubit, int>(
-          buildWhen: (previous, current) => true,
-          builder: (context, state) {
-            return _preViewWidget(context);
-          },
+        const Gap(AppTokens.spaceMd),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceLg),
+          child: BlocBuilder<CustomWidgetBlocCubit, int>(
+            buildWhen: (previous, current) => true,
+            builder: (context, state) {
+              return _preViewWidget(context);
+            },
+          ),
         ),
       ],
     );
@@ -226,9 +251,38 @@ class _TemplateAddPageState extends State<TemplateAddPage> {
 
   Widget _preViewWidget(BuildContext context) {
     if (_selectedManifest.validateWidget(_currentWidget)) {
-      return _selectedManifest.buildViewWidget(_currentWidget, context);
+      return Card(
+        child: _selectedManifest.buildViewWidget(_currentWidget, context),
+      );
     }
-    return const Placeholder();
+    final cs = context.colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.spaceLg,
+          vertical: AppTokens.spaceXl,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.visibility_outlined,
+              size: 20,
+              color: cs.onSurfaceVariant,
+            ),
+            const Gap(AppTokens.spaceSm),
+            Flexible(
+              child: Text(
+                "Fill in the required fields to preview this widget",
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -346,14 +400,23 @@ class __TemplateTabBarViewState extends State<_TemplateTabBarView>
     return Column(children: [_tabBar(), _tabBody()]);
   }
 
-  TabBar _tabBar() {
-    return TabBar(
-      controller: _tabController,
-      tabs: [
-        const Tab(text: "Main"),
-        if (hasPopupmenu) const Tab(text: "PopUpMenu"),
-        if (hasCustomTheme) const Tab(text: "Theme"),
-      ],
+  Widget _tabBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        0,
+        AppTokens.spaceLg,
+        AppTokens.spaceSm,
+      ),
+      child: TabBar(
+        controller: _tabController,
+        dividerColor: Colors.transparent,
+        tabs: [
+          const Tab(height: 40, text: "Main"),
+          if (hasPopupmenu) const Tab(height: 40, text: "PopUpMenu"),
+          if (hasCustomTheme) const Tab(height: 40, text: "Theme"),
+        ],
+      ),
     );
   }
 

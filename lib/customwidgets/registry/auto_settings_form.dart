@@ -10,6 +10,9 @@ import 'package:smart_home/customwidgets/descriptors/property_descriptor.dart';
 import 'package:smart_home/customwidgets/registry/widget_manifest.dart';
 import 'package:smart_home/model/device/device_interface.dart';
 import 'package:smart_home/settings/common/devices/state_search_bar.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/theme.dart';
 import 'package:smart_home/utils/widgets/map/map_order_add_setting_template.dart';
 
@@ -112,7 +115,7 @@ class AutoSettingsFormState<T extends CustomWidget>
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20.0),
+      margin: const EdgeInsets.symmetric(horizontal: AppTokens.spaceLg),
       child: Column(
         children: [
           for (final desc in widget.manifest.properties)
@@ -256,11 +259,10 @@ class AutoSettingsFormState<T extends CustomWidget>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(desc.label),
-              Text(
-                desc.isInt
+              StatusPill(
+                label: desc.isInt
                     ? clampedVal.round().toString()
                     : clampedVal.toStringAsFixed(1),
-                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -398,9 +400,10 @@ class AutoSettingsFormState<T extends CustomWidget>
             ColorIndicator(
               width: 32,
               height: 32,
-              borderRadius: 6,
+              borderRadius: AppTokens.radiusSm,
               color: currentColor ?? Colors.transparent,
               hasBorder: true,
+              borderColor: context.colorScheme.outlineVariant,
             ),
             if (currentColor != null)
               IconButton(
