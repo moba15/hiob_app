@@ -7,6 +7,9 @@ import 'package:smart_home/services/connection/cubit/connection_cubit.dart';
 import 'package:smart_home/manager/samart_home/iobroker_manager.dart';
 import 'package:smart_home/services/connection/connection_service_interface.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class IoBrokerSettingsPage extends StatelessWidget {
   const IoBrokerSettingsPage({super.key});
@@ -21,7 +24,7 @@ class IoBrokerSettingsPage extends StatelessWidget {
             onPressed: () {
               Navigator.popUntil(context, (route) => route.isFirst);
             },
-            icon: const Icon(Icons.home),
+            icon: const Icon(Icons.home_outlined),
           ),
         ],
       ),
@@ -44,142 +47,162 @@ class IoBrokerSettingsView extends StatelessWidget {
       text: ioBrokerManager.port.toString(),
     );
     return ListView(
+      padding: AppTokens.pagePadding,
       children: [
-        Row(
+        SettingsSection(
+          title: "Server",
+          showDividers: false,
+          contentPadding: AppTokens.cardPadding,
           children: [
-            Expanded(
-              flex: 3,
-              child: Container(
-                margin: const EdgeInsets.only(left: 20.0, right: 10.0, top: 15),
-                child: TextField(
-                  onChanged: (v) => {ioBrokerManager.changeIp(v)},
-                  decoration: const InputDecoration(labelText: "IP"),
-                  controller: ipController,
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    onChanged: (v) => {ioBrokerManager.changeIp(v)},
+                    decoration: const InputDecoration(labelText: "IP"),
+                    controller: ipController,
+                  ),
                 ),
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
+                  flex: 1,
+                  child: TextField(
+                    decoration: const InputDecoration(labelText: "Port"),
+                    onChanged: (v) => {
+                      ioBrokerManager.changePort(int.parse(v)),
+                    },
+                    controller: portController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: <TextInputFormatter>[
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            BlocBuilder<ConnectionCubit, ConnectionStatus>(
+              builder: (context, state) {
+                final cs = context.colorScheme;
+                final semantic = context.semanticColors;
+                final String label;
+                final IconData icon;
+                final Color bg;
+                final Color fg;
+
+                switch (state) {
+                  case ConnectionStatus.error:
+                    label = "Error";
+                    icon = Icons.error_outline_rounded;
+                    bg = cs.errorContainer;
+                    fg = cs.onErrorContainer;
+                    break;
+                  case ConnectionStatus.disconnected:
+                    label = "Disconnected";
+                    icon = Icons.cloud_off_rounded;
+                    bg = cs.errorContainer;
+                    fg = cs.onErrorContainer;
+                    break;
+                  case ConnectionStatus.connecting:
+                    label = "Connecting";
+                    icon = Icons.sync_rounded;
+                    bg = semantic.warningContainer;
+                    fg = semantic.onWarningContainer;
+                    break;
+                  case ConnectionStatus.connected:
+                    label = "Connected";
+                    icon = Icons.check_circle_outline_rounded;
+                    bg = semantic.successContainer;
+                    fg = semantic.onSuccessContainer;
+                    break;
+                  case ConnectionStatus.loggingIn:
+                    label = "Logging in...";
+                    icon = Icons.login_rounded;
+                    bg = semantic.warningContainer;
+                    fg = semantic.onWarningContainer;
+                    break;
+                  case ConnectionStatus.loggedIn:
+                    label = "Logged in";
+                    icon = Icons.verified_user_outlined;
+                    bg = semantic.successContainer;
+                    fg = semantic.onSuccessContainer;
+                    break;
+                  case ConnectionStatus.loginDeclined:
+                    label = "Login declined (need approval)";
+                    icon = Icons.gpp_bad_outlined;
+                    bg = cs.errorContainer;
+                    fg = cs.onErrorContainer;
+                    break;
+                  case ConnectionStatus.newAesKey:
+                    label = "New AES key available";
+                    icon = Icons.vpn_key_outlined;
+                    bg = semantic.warningContainer;
+                    fg = semantic.onWarningContainer;
+                    break;
+                  case ConnectionStatus.emptyAES:
+                    label = "Missing or wrong AES Key";
+                    icon = Icons.key_off_outlined;
+                    bg = cs.errorContainer;
+                    fg = cs.onErrorContainer;
+                    break;
+                  case ConnectionStatus.tryAgain:
+                    label = "Trying again...";
+                    icon = Icons.refresh_rounded;
+                    bg = semantic.warningContainer;
+                    fg = semantic.onWarningContainer;
+                    break;
+                  case ConnectionStatus.wrongAdapterVersion:
+                    label =
+                        "Please update your adapter (find newest version on npm)";
+                    icon = Icons.update_rounded;
+                    bg = semantic.warningContainer;
+                    fg = semantic.onWarningContainer;
+                    break;
+                  default:
+                    label = "Unknown: ${state.name}";
+                    icon = Icons.help_outline_rounded;
+                    bg = semantic.neutralContainer;
+                    fg = semantic.onNeutralContainer;
+                }
+
+                return StatusBanner(
+                  icon: icon,
+                  label: label,
+                  backgroundColor: bg,
+                  foregroundColor: fg,
+                );
+              },
+              bloc: ConnectionCubit(
+                status: context
+                    .read<ConnectionServiceInterface>()
+                    .getConnectionStatus(),
+                connectionStatusStream: context
+                    .read<ConnectionServiceInterface>()
+                    .connectionStatusStream,
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: Container(
-                margin: const EdgeInsets.only(right: 20.0, top: 15),
-                child: TextField(
-                  decoration: const InputDecoration(labelText: "Port"),
-                  onChanged: (v) => {ioBrokerManager.changePort(int.parse(v))},
-                  controller: portController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                  ],
-                ),
+            const SizedBox(height: AppTokens.spaceMd),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: () => {
+                  context.read<ConnectionServiceInterface>().reconnect(
+                    delayed: false,
+                    ignoreTries: true,
+                  ),
+                },
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text("Reconnect"),
               ),
             ),
           ],
         ),
-        BlocBuilder<ConnectionCubit, ConnectionStatus>(
-          builder: (context, state) {
-            Text text;
-            switch (state) {
-              case ConnectionStatus.error:
-                text = Text(
-                  "Error",
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                );
-                break;
-              case ConnectionStatus.disconnected:
-                text = Text(
-                  "Disconnected",
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                );
-                break;
-              case ConnectionStatus.connecting:
-                text = const Text(
-                  "Connecting",
-                  style: TextStyle(color: Colors.orange),
-                );
-                break;
-              case ConnectionStatus.connected:
-                text = const Text(
-                  "Connected",
-                  style: TextStyle(color: Colors.green),
-                );
-                break;
-              case ConnectionStatus.loggingIn:
-                text = const Text(
-                  "Logging in...",
-                  style: TextStyle(color: Colors.orange),
-                );
-                break;
-              case ConnectionStatus.loggedIn:
-                text = const Text(
-                  "Logged in",
-                  style: TextStyle(color: Colors.green),
-                );
-                break;
-              case ConnectionStatus.loginDeclined:
-                text = const Text(
-                  "Login declined (need approval)",
-                  style: TextStyle(color: Colors.redAccent),
-                );
-                break;
-              case ConnectionStatus.newAesKey:
-                text = const Text(
-                  "New AES key available",
-                  style: TextStyle(color: Colors.redAccent),
-                );
-                break;
-              case ConnectionStatus.emptyAES:
-                text = const Text(
-                  "Missing or wrong AES Key",
-                  style: TextStyle(color: Colors.redAccent),
-                );
-                break;
-              case ConnectionStatus.tryAgain:
-                text = const Text(
-                  "Trying again...",
-                  style: TextStyle(color: Colors.orange),
-                );
-                break;
-              case ConnectionStatus.wrongAdapterVersion:
-                text = const Text(
-                  "Please update your adapter (find newest version on npm)",
-                  style: TextStyle(color: Colors.yellow),
-                );
-                break;
-              default:
-                text = Text(
-                  "Unknown: ${state.name}",
-                  style: const TextStyle(color: Colors.grey),
-                );
-            }
-
-            return Container(
-              margin: const EdgeInsets.only(left: 20.0, right: 20.0),
-              child: text,
-            );
-          },
-          bloc: ConnectionCubit(
-            status: context
-                .read<ConnectionServiceInterface>()
-                .getConnectionStatus(),
-            connectionStatusStream: context
-                .read<ConnectionServiceInterface>()
-                .connectionStatusStream,
-          ),
-        ),
-        Center(
-          child: ElevatedButton(
-            onPressed: () => {
-              context.read<ConnectionServiceInterface>().reconnect(
-                delayed: false,
-                ignoreTries: true,
-              ),
-            },
-            child: const Text("Reconnect"),
-          ),
-        ),
+        const SizedBox(height: AppTokens.spaceLg),
         StatefulBuilder(
           builder: (context, setState) {
-            return Column(
+            return SettingsSection(
+              title: "Security & Authentication",
               children: [
                 CheckboxListTile(
                   value: ioBrokerManager.useSecureConnection,
@@ -200,26 +223,25 @@ class IoBrokerSettingsView extends StatelessWidget {
                   title: const Text("Use Password Login"),
                 ),
                 if (ioBrokerManager.usePwd)
-                  Container(
-                    margin: const EdgeInsets.only(left: 30.0, right: 20.0),
-                    child: TextFormField(
-                      initialValue: ioBrokerManager.user,
-                      decoration: const InputDecoration(labelText: "User"),
-                      onChanged: (v) => ioBrokerManager.changeUser(v),
-                    ),
-                  ),
-                if (ioBrokerManager.usePwd)
-                  Container(
-                    margin: const EdgeInsets.only(
-                      left: 30.0,
-                      right: 20.0,
-                      top: 10,
-                    ),
-                    child: TextFormField(
-                      initialValue: ioBrokerManager.password,
-                      decoration: const InputDecoration(labelText: "Password"),
-                      obscureText: true,
-                      onChanged: (v) => ioBrokerManager.changePassword(v),
+                  Padding(
+                    padding: AppTokens.cardPadding,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          initialValue: ioBrokerManager.user,
+                          decoration: const InputDecoration(labelText: "User"),
+                          onChanged: (v) => ioBrokerManager.changeUser(v),
+                        ),
+                        const SizedBox(height: AppTokens.spaceMd),
+                        TextFormField(
+                          initialValue: ioBrokerManager.password,
+                          decoration: const InputDecoration(
+                            labelText: "Password",
+                          ),
+                          obscureText: true,
+                          onChanged: (v) => ioBrokerManager.changePassword(v),
+                        ),
+                      ],
                     ),
                   ),
               ],

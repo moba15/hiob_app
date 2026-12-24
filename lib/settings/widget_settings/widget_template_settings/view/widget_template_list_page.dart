@@ -6,6 +6,8 @@ import 'package:smart_home/repository/custom_widget_repository.dart';
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/settings/widget_settings/widget_template_settings/cubit/bloc/widget_template_list_bloc.dart';
 import 'package:smart_home/settings/widget_settings/widget_template_settings/view/template_add_edit_page.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 import 'package:smart_home/utils/widgets/template_adder/template_adder.dart';
 
@@ -53,7 +55,10 @@ class _WidgetTemplateListAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     final bloc = context.watch<WidgetTemplateListBloc>();
 
-    return AppBar(actions: _getActions(bloc, context));
+    return AppBar(
+      title: Text(getAppLocalizations(context).settings_page_widget_setting),
+      actions: _getActions(bloc, context),
+    );
   }
 
   List<Widget> _getActions(WidgetTemplateListBloc bloc, BuildContext context) {
@@ -63,7 +68,7 @@ class _WidgetTemplateListAppBar extends StatelessWidget
           onPressed: () {
             Navigator.popUntil(context, (route) => route.isFirst);
           },
-          icon: const Icon(Icons.home),
+          icon: const Icon(Icons.home_outlined),
         ),
       ];
     }
@@ -144,9 +149,16 @@ class _TemplatesViewState extends State<TemplatesView> {
   @override
   Widget build(BuildContext context) {
     WidgetTemplateListBloc bloc = context.read<WidgetTemplateListBloc>();
+    final sections = templates(bloc);
     return widget.templates.isEmpty
         ? Center(child: Text(getAppLocalizations(context).no_templates_found))
-        : ListView(children: [...templates(bloc)]);
+        : ListView.separated(
+            padding: AppTokens.pagePadding,
+            itemCount: sections.length,
+            separatorBuilder: (_, _) =>
+                const SizedBox(height: AppTokens.spaceMd),
+            itemBuilder: (context, index) => sections[index],
+          );
   }
 
   List<Widget> templates(WidgetTemplateListBloc bloc) {
@@ -158,21 +170,11 @@ class _TemplatesViewState extends State<TemplatesView> {
       )) {
         children.add(
           Dismissible(
-            background: Container(
-              color: Colors.red,
+            background: const DeleteSwipeBackground(
               alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
-            secondaryBackground: Container(
-              color: Colors.red,
+            secondaryBackground: const DeleteSwipeBackground(
               alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
             direction: DismissDirection.endToStart,
             key: ValueKey(t),
@@ -187,14 +189,21 @@ class _TemplatesViewState extends State<TemplatesView> {
           ),
         );
       }
-      ExpansionTile t = ExpansionTile(
-        title: Text(
-          "${type.name} (${widget.templates.keys.where((element) => element.type?.name == type.name).length})",
-        ),
-        children: children,
-      );
+      final count = children.length;
       if (children.isNotEmpty) {
-        templates.add(t);
+        templates.add(
+          Card(
+            child: ExpansionTile(
+              title: Row(
+                children: [
+                  Expanded(child: Text(type.name)),
+                  StatusPill(label: "$count"),
+                ],
+              ),
+              children: children,
+            ),
+          ),
+        );
       }
     }
     return templates;

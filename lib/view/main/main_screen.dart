@@ -13,6 +13,9 @@ import 'package:smart_home/notifications/view/notifications_log_view.dart';
 import 'package:smart_home/screen/view/screen_view.dart';
 import 'package:smart_home/services/connection/connection_service_interface.dart';
 import 'package:smart_home/settings/ioBroker_settings/view/iobroker_settings_page.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/blinking_widget.dart';
 import 'package:smart_home/view/main/cubit/main_view_cubit.dart';
 
@@ -42,58 +45,71 @@ class MainScreen extends StatelessWidget {
       builder: (context, state) {
         switch (state.status) {
           case ServiceStatus.loading:
+            final cs = context.colorScheme;
+            final semantic = context.semanticColors;
             return Scaffold(
               appBar: AppBar(title: const Text("Loading")),
               body: Column(
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppTokens.spaceXl),
                   const CircularProgressIndicator(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppTokens.spaceLg),
                   if (state.startupError != null)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        state.startupError!,
-                        style: const TextStyle(color: Colors.red),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.spaceLg,
+                        0,
+                        AppTokens.spaceLg,
+                        AppTokens.spaceMd,
+                      ),
+                      child: StatusBanner(
+                        icon: Icons.error_outline_rounded,
+                        label: state.startupError!,
+                        backgroundColor: cs.errorContainer,
+                        foregroundColor: cs.onErrorContainer,
                       ),
                     ),
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: state.services.length,
-                      itemBuilder: (context, index) {
-                        final service = state.services[index];
-                        IconData icon = Icons.circle_outlined;
-                        Color? color;
-                        switch (service.status) {
-                          case ServiceLoadStatus.pending:
-                            icon = Icons.circle_outlined;
-                            color = Colors.grey;
-                            break;
-                          case ServiceLoadStatus.loading:
-                            icon = Icons.hourglass_bottom;
-                            color = Colors.orange;
-                            break;
-                          case ServiceLoadStatus.loaded:
-                            icon = Icons.check_circle;
-                            color = Colors.green;
-                            break;
-                          case ServiceLoadStatus.failed:
-                            icon = Icons.error;
-                            color = Colors.red;
-                            break;
-                        }
+                    child: ListView(
+                      padding: AppTokens.pagePadding,
+                      children: [
+                        if (state.services.isNotEmpty)
+                          SettingsSection(
+                            children: state.services.map((service) {
+                              IconData icon = Icons.circle_outlined;
+                              Color color = semantic.neutral;
+                              switch (service.status) {
+                                case ServiceLoadStatus.pending:
+                                  icon = Icons.circle_outlined;
+                                  color = semantic.neutral;
+                                  break;
+                                case ServiceLoadStatus.loading:
+                                  icon = Icons.hourglass_bottom_rounded;
+                                  color = semantic.warning;
+                                  break;
+                                case ServiceLoadStatus.loaded:
+                                  icon = Icons.check_circle_rounded;
+                                  color = semantic.success;
+                                  break;
+                                case ServiceLoadStatus.failed:
+                                  icon = Icons.error_rounded;
+                                  color = cs.error;
+                                  break;
+                              }
 
-                        return ListTile(
-                          leading: Icon(icon, color: color),
-                          title: Text(service.label),
-                          subtitle: service.error == null
-                              ? null
-                              : Text(
-                                  service.error!,
-                                  style: const TextStyle(color: Colors.red),
-                                ),
-                        );
-                      },
+                              return ListTile(
+                                leading: Icon(icon, color: color),
+                                title: Text(service.label),
+                                subtitle: service.error == null
+                                    ? null
+                                    : Text(
+                                        service.error!,
+                                        style: TextStyle(color: cs.error),
+                                      ),
+                              );
+                            }).toList(),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -145,18 +161,31 @@ class MainView extends StatelessWidget {
                 length: state.screens.length,
                 child: Builder(
                   builder: (context) {
+                    final cs = context.colorScheme;
+                    final hairline = Theme.of(context).dividerColor;
                     final tabBar = TabBar(
                       tabAlignment: TabAlignment.start,
                       onTap: (i) {},
-                      indicatorWeight: 3,
                       isScrollable: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.spaceMd,
+                        vertical: AppTokens.spaceSm,
+                      ),
+                      labelPadding: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.spaceMd,
+                      ),
+                      dividerColor: useBottomTabBar
+                          ? Colors.transparent
+                          : hairline,
                       tabs: state.screens
                           .map<ScreenTab>((e) => ScreenTab(screen: e))
                           .toList(),
                     );
 
                     final PreferredSizeWidget scrollableTabBar = PreferredSize(
-                      preferredSize: tabBar.preferredSize,
+                      preferredSize: Size.fromHeight(
+                        tabBar.preferredSize.height + AppTokens.spaceLg,
+                      ),
                       child: ScrollConfiguration(
                         behavior: const _DesktopTabBarScrollBehavior(),
                         child: tabBar,
@@ -165,7 +194,6 @@ class MainView extends StatelessWidget {
 
                     return Scaffold(
                       appBar: AppBar(
-                        toolbarHeight: 90,
                         centerTitle: true,
                         leading: MainViewAppBarLeading(
                           connectionStatus: state.connectionStatus,
@@ -203,7 +231,9 @@ class MainView extends StatelessWidget {
                                       ),
                                     ),
                                   },
-                                  icon: const Icon(Icons.notifications),
+                                  icon: const Icon(
+                                    Icons.notifications_outlined,
+                                  ),
                                 ),
                               );
                             },
@@ -217,8 +247,9 @@ class MainView extends StatelessWidget {
                                 ),
                               ),
                             },
-                            icon: const Icon(Icons.settings),
+                            icon: const Icon(Icons.settings_outlined),
                           ),
+                          const SizedBox(width: AppTokens.spaceXs),
                         ],
                       ),
                       body: TabBarView(
@@ -232,8 +263,16 @@ class MainView extends StatelessWidget {
                             .toList(),
                       ),
                       bottomNavigationBar: useBottomTabBar
-                          ? Material(
-                              elevation: 8,
+                          ? DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: cs.surface,
+                                border: Border(
+                                  top: BorderSide(
+                                    color: hairline,
+                                    width: AppTokens.borderWidth,
+                                  ),
+                                ),
+                              ),
                               child: SafeArea(
                                 top: false,
                                 child: scrollableTabBar,
@@ -333,6 +372,8 @@ class _MainViewAppBarLeadingState extends State<MainViewAppBarLeading>
   }
 
   Widget _getAppBarStatus(ConnectionStatus connectionStatus) {
+    final semantic = context.semanticColors;
+    final cs = context.colorScheme;
     BlinkingWidget blinkingWidget;
     switch (connectionStatus) {
       case ConnectionStatus.connected:
@@ -341,37 +382,37 @@ class _MainViewAppBarLeadingState extends State<MainViewAppBarLeading>
           vsync: this,
           disablerAfter: const Duration(seconds: 3),
           invisibleAfter: true,
-          child: const Icon(Icons.done, color: Colors.green),
+          child: Icon(Icons.check_circle_rounded, color: semantic.success),
         );
         break;
       case ConnectionStatus.loggingIn:
         blinkingWidget = BlinkingWidget(
           vsync: this,
-          child: const Icon(Icons.login, color: Colors.orange),
+          child: Icon(Icons.login_rounded, color: semantic.warning),
         );
         break;
       case ConnectionStatus.loginDeclined:
         blinkingWidget = BlinkingWidget(
           vsync: this,
-          child: const Icon(Icons.login, color: Colors.orange),
+          child: Icon(Icons.login_rounded, color: semantic.warning),
         );
         break;
       case ConnectionStatus.newAesKey:
         blinkingWidget = BlinkingWidget(
           vsync: this,
-          child: const Icon(Icons.add_moderator, color: Colors.yellow),
+          child: Icon(Icons.add_moderator_outlined, color: semantic.warning),
         );
         break;
       case ConnectionStatus.wrongAdapterVersion:
         blinkingWidget = BlinkingWidget(
           vsync: this,
-          child: const Icon(Icons.update, color: Colors.yellow),
+          child: Icon(Icons.update_rounded, color: semantic.warning),
         );
         break;
       case ConnectionStatus.emptyAES:
         blinkingWidget = BlinkingWidget(
           vsync: this,
-          child: const Icon(Icons.add_moderator_outlined, color: Colors.red),
+          child: Icon(Icons.add_moderator_outlined, color: cs.error),
         );
         break;
 
@@ -379,9 +420,9 @@ class _MainViewAppBarLeadingState extends State<MainViewAppBarLeading>
         blinkingWidget = BlinkingWidget(
           vsync: this,
           child: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.signal_wifi_connected_no_internet_4_outlined,
-              color: Colors.red,
+              color: cs.error,
             ),
             onPressed: () => {
               Navigator.of(context).push(

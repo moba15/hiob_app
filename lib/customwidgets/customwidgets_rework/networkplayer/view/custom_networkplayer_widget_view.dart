@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_vlc_player/flutter_vlc_player.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/networkplayer/custom_networkplayer_widget.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomNetworkPlayerWidgetView extends StatefulWidget {
   final CustomNetworkPlayerWidget customNetworkPlayer;
@@ -31,18 +32,27 @@ class _CustomNetworkPlayerWidgetViewState
   @override
   Widget build(BuildContext context) {
     if (!Platform.isAndroid) {
-      return const Center(child: Text("Only Supported on android"));
+      return const Padding(
+        padding: AppTokens.cardPadding,
+        child: Center(child: Text("Only Supported on android")),
+      );
     }
     if (widget.customNetworkPlayer.url == null) {
-      return const Text("Emtpy url");
+      return const Padding(
+        padding: AppTokens.cardPadding,
+        child: Text("Emtpy url"),
+      );
     }
-    return VlcPlayer(
-      controller: _vlcPlayerController,
-      aspectRatio:
-          widget.customNetworkPlayer.width *
-          1.0 /
-          widget.customNetworkPlayer.height,
-      placeholder: const Center(child: CircularProgressIndicator()),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      child: VlcPlayer(
+        controller: _vlcPlayerController,
+        aspectRatio:
+            widget.customNetworkPlayer.width *
+            1.0 /
+            widget.customNetworkPlayer.height,
+        placeholder: const Center(child: CircularProgressIndicator()),
+      ),
     );
   }
 }

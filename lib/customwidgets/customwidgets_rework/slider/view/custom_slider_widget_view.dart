@@ -6,6 +6,7 @@ import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'dart:math' as math;
 import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:smart_home/shapes/sldier/custom_slider_thumb_value.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
 
 class CustomSliderWidgetView extends StatefulWidget {
   final CustomSliderWidget customSliderWidget;
@@ -39,11 +40,11 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
   Widget build(BuildContext context) {
     if (widget.customSliderWidget.dataPoint == null ||
         widget.customSliderWidget.dataPoint!.isEmpty) {
-      return const Text("Data point is required");
+      return const ListTile(title: Text("Data point is required"));
     }
 
     if (widget.customSliderWidget.step <= 0) {
-      return const Text("Step must be positive");
+      return const ListTile(title: Text("Step must be positive"));
     }
     final bloc = context.read<DeviceStateBloc>();
     return BlocBuilder<DeviceStateBloc, DeviceState>(
@@ -79,6 +80,7 @@ class _CustomSliderWidgetViewState extends State<CustomSliderWidgetView> {
                 thumbRadius: 16,
                 max: max.toInt(),
                 min: min.toInt(),
+                textColor: context.colorScheme.onPrimary,
               ),
             ),
             child: Slider(

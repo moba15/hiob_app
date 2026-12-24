@@ -18,7 +18,6 @@ class CustomButtonWidgetView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (customButtonWidget.dataPoint == null) {
       return ListTile(
-        visualDensity: VisualDensity.compact,
         title: Text(customButtonWidget.labelOrName),
         onTap: () {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -116,7 +115,6 @@ class _CustomButtonWidgetDeviceViewState
           onTapDown: (details) => startAnimation(),
           onTapCancel: () => startAnimationRev(),
           child: ListTile(
-            visualDensity: VisualDensity.compact,
             onTap: () {
               if (!widget.tryOpenPopup(context)) {
                 bloc.add(
@@ -161,7 +159,15 @@ class _CustomButtonWidgetDeviceViewState
                   child: child,
                 );
               },
-              child: OutlinedButton(
+              child: FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: const StadiumBorder(),
+                ),
                 child: Text(widget.buttonLabel),
                 onPressed: () async {
                   bloc.add(

@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/services/impl/iobroker/notification_service.dart';
 import 'package:smart_home/services/notification/custom_notification.dart';
 import 'package:smart_home/notifications/bloc/notifications_bloc.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class NotificationLogViewScreen extends StatelessWidget {
   const NotificationLogViewScreen({super.key});
@@ -27,7 +30,7 @@ class NotificationLogViewScreen extends StatelessWidget {
               onPressed: () {
                 bloc.add(NotificationsDeleteAllEvent());
               },
-              icon: const Icon(Icons.delete_forever),
+              icon: const Icon(Icons.delete_outline_rounded),
             ),
           ],
         ),
@@ -48,11 +51,25 @@ class _NotificationLogBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     NotificationsBloc bloc = context.watch<NotificationsBloc>();
+    final cs = context.colorScheme;
     if (bloc.state.customNotification.isEmpty) {
-      return const Center(
-        child: Text(
-          "No Notifications!",
-          style: TextStyle(fontWeight: FontWeight.bold),
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.notifications_none_rounded,
+              size: 48,
+              color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Text(
+              "No Notifications!",
+              style: context.textTheme.titleMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -61,45 +78,43 @@ class _NotificationLogBody extends StatelessWidget {
         .customNotification
         .reversed
         .toList();
-    return ListView.builder(
+    return ListView.separated(
+      padding: AppTokens.pagePadding,
       itemCount: bloc.state.customNotification.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppTokens.spaceSm),
       itemBuilder: (context, index) {
+        final item = notifications[index];
         return Dismissible(
           onDismissed: (direction) {
             bloc.add(
               NotificationsRemoveEvent(index: notifications.length - index - 1),
             );
           },
-          key: ValueKey(notifications[index]),
-          background: Container(
-            color: const Color.fromARGB(255, 239, 235, 235),
+          key: ValueKey(item),
+          background: DeleteSwipeBackground(
             alignment: Alignment.centerLeft,
-            child: Container(
-              margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-              child: const Icon(Icons.delete_forever),
-            ),
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg),
           ),
-          secondaryBackground: Container(
-            color: Colors.red,
+          secondaryBackground: DeleteSwipeBackground(
             alignment: Alignment.centerRight,
-            child: Container(
-              margin: const EdgeInsets.only(left: 20, right: 20.0),
-              child: const Icon(Icons.delete_forever),
-            ),
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg),
           ),
-          child: ListTile(
-            leading: Icon(
-              Icons.notifications_active,
-              color: notifications[index].color,
-            ),
-            trailing: notifications[index].getDateWidget(),
-            title: Text(
-              notifications[index].title ?? "No Title",
-              style: TextStyle(
-                color: notifications[index].read ? null : Colors.lightBlue,
+          child: Card(
+            child: ListTile(
+              leading: AppIconBadge(
+                foregroundColor: item.color,
+                icon: const Icon(Icons.notifications_active_outlined),
               ),
+              trailing: item.getDateWidget(),
+              title: Text(
+                item.title ?? "No Title",
+                style: TextStyle(
+                  color: item.read ? null : cs.primary,
+                  fontWeight: item.read ? FontWeight.w500 : FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(item.bodyText ?? "No Body"),
             ),
-            subtitle: Text(notifications[index].bodyText ?? "No Body"),
           ),
         );
       },

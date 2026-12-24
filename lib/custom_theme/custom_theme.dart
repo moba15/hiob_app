@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_home/custom_theme/app_theme.dart';
 
 enum CustomThemeBrightness { dark, light, system }
 
@@ -38,35 +39,21 @@ class CustomTheme {
     this.textScale = 1,
   });
 
-  ThemeData get themeDataLight => ThemeData(
+  ThemeData get themeDataLight => AppTheme.build(
+    brightness: Brightness.light,
+    colorScheme: customColorScheme.colorScheme(Brightness.light),
     useMaterial3:
         customThemeMaterialVersion == CustomThemeMaterialVersion.material3,
-    appBarTheme: AppBarTheme(
-      elevation: appBarElevation,
-      //backgroundColor: Colors.green[300]
-    ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    dividerColor: Colors.transparent,
-    colorScheme: customColorScheme.colorScheme(Brightness.light),
-    brightness: Brightness.light,
+    appBarElevation: appBarElevation,
   );
 
-  ThemeData get themeDataDark =>
-      ThemeData.dark(
-        useMaterial3:
-            customThemeMaterialVersion == CustomThemeMaterialVersion.material3,
-      ).copyWith(
-        appBarTheme: AppBarTheme(elevation: appBarElevation),
-        dividerColor: Colors.transparent,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-        brightness: Brightness.dark,
-        colorScheme: customColorScheme.colorScheme(Brightness.dark),
-        primaryTextTheme: const TextTheme(),
-      );
+  ThemeData get themeDataDark => AppTheme.build(
+    brightness: Brightness.dark,
+    colorScheme: customColorScheme.colorScheme(Brightness.dark),
+    useMaterial3:
+        customThemeMaterialVersion == CustomThemeMaterialVersion.material3,
+    appBarElevation: appBarElevation,
+  );
 
   Map<String, dynamic> toJson() => {
     "brightness": customThemeBrightness.index,

@@ -13,6 +13,9 @@ import 'package:smart_home/settings/general_settings/view/general_settings_page.
 import 'package:smart_home/settings/ioBroker_settings/view/iobroker_settings_page.dart';
 import 'package:smart_home/settings/notification_settings/notification_settings_page.dart';
 import 'package:smart_home/settings/view/screen_setting_screen.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 import '../widget_settings/widget_template_settings/view/widget_template_list_page.dart';
 
@@ -21,176 +24,200 @@ class MainSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final semantic = context.semanticColors;
+
     return Scaffold(
       appBar: AppBar(title: const Text("Settings")),
       body: ListView(
+        padding: AppTokens.pagePadding,
         children: [
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.settings_page_screen_setting,
-            ),
-            leading: const Icon(Icons.add_to_home_screen_outlined),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ScreenListSettingsScreen(
-                    screenManager: context.read<ScreenRepository>(),
+          SettingsSection(
+            title: "Dashboard",
+            children: [
+              ListTile(
+                title: Text(l10n.settings_page_screen_setting),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.add_to_home_screen_outlined),
+                ),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ScreenListSettingsScreen(
+                        screenManager: context.read<ScreenRepository>(),
+                      ),
+                    ),
                   ),
-                ),
+                },
               ),
-            },
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.settings_page_widget_setting,
-            ),
-            leading: const Icon(Icons.widgets_outlined),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => WidgetTemplateListPage(
-                    customWidgetManager: context.read<CustomWidgetRepository>(),
+              ListTile(
+                title: Text(l10n.settings_page_widget_setting),
+                leading: const AppIconBadge(icon: Icon(Icons.widgets_outlined)),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => WidgetTemplateListPage(
+                        customWidgetManager: context
+                            .read<CustomWidgetRepository>(),
+                      ),
+                    ),
                   ),
-                ),
+                },
               ),
-            },
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.settings_page_iobroker_settings,
-            ),
-            leading: const Icon(Icons.stream),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const IoBrokerSettingsPage(),
-                ),
-              ),
-            },
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.settings_page_general_settings,
-            ),
-            leading: const Icon(Icons.settings_rounded),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const GeneralSettingsPage(),
-                ),
-              ),
-            },
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.settings_page_config_sync,
-            ),
-            leading: const Icon(Icons.cloud),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ConfigSettingsPage()),
-              ),
-            },
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)!.custom_theme_settings_page_title,
-            ),
-            leading: const Icon(Icons.color_lens),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const CustomThemeSettingsPage(),
-                ),
-              ),
-            },
-          ),
-          ListTile(
-            title: const Row(
-              children: [
-                Text("Notifications"),
-                Gap(10),
-                Chip(
-                  label: Text("beta", style: TextStyle(color: Colors.green)),
-                  visualDensity: VisualDensity(horizontal: -2, vertical: -4),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
+              ListTile(
+                title: Text(l10n.custom_theme_settings_page_title),
+                leading: const AppIconBadge(icon: Icon(Icons.palette_outlined)),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CustomThemeSettingsPage(),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            leading: const Icon(Icons.notifications),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const NotificationSettingsPage(),
-                ),
+                },
               ),
-            },
+            ],
           ),
-          ListTile(
-            title: const Text("License Page"),
-            leading: const Icon(Icons.warning_amber_outlined),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              showLicensePage(
-                context: context,
-                applicationName: "HIoB",
-                applicationVersion: context.read<MetadataService>().version,
-                applicationLegalese: "MPL-2.0 license",
-                applicationIcon: const Icon(Icons.smartphone_sharp),
+          const Gap(AppTokens.spaceLg),
+          SettingsSection(
+            title: "System & Sync",
+            children: [
+              ListTile(
+                title: Text(l10n.settings_page_iobroker_settings),
+                leading: const AppIconBadge(icon: Icon(Icons.stream_rounded)),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const IoBrokerSettingsPage(),
+                    ),
+                  ),
+                },
               ),
-            },
-          ),
-          ListTile(
-            title: const Text("Documenation"),
-            leading: const Icon(Icons.document_scanner_outlined),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const DocumentationView(currentPage: "README.md");
-                  },
+              ListTile(
+                title: Text(l10n.settings_page_general_settings),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.settings_outlined),
                 ),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const GeneralSettingsPage(),
+                    ),
+                  ),
+                },
               ),
-            },
-          ),
-          ListTile(
-            title: const Text("Changelog"),
-            leading: const Icon(Icons.update),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return ChangeLogScreen();
-                  },
+              ListTile(
+                title: Text(l10n.settings_page_config_sync),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.cloud_sync_outlined),
                 ),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ConfigSettingsPage(),
+                    ),
+                  ),
+                },
               ),
-            },
+              ListTile(
+                title: Row(
+                  children: [
+                    const Text("Notifications"),
+                    const Gap(AppTokens.spaceSm),
+                    StatusPill(
+                      label: "beta",
+                      backgroundColor: semantic.successContainer,
+                      foregroundColor: semantic.onSuccessContainer,
+                    ),
+                  ],
+                ),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.notifications_outlined),
+                ),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NotificationSettingsPage(),
+                    ),
+                  ),
+                },
+              ),
+            ],
           ),
-          ListTile(
-            title: const Text("Logs"),
-            leading: const Icon(Icons.print),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () => {throw UnimplementedError("Show logs screen")},
+          const Gap(AppTokens.spaceLg),
+          SettingsSection(
+            title: "About",
+            children: [
+              ListTile(
+                title: const Text("Documenation"),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.menu_book_outlined),
+                ),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return const DocumentationView(
+                          currentPage: "README.md",
+                        );
+                      },
+                    ),
+                  ),
+                },
+              ),
+              ListTile(
+                title: const Text("Changelog"),
+                leading: const AppIconBadge(icon: Icon(Icons.history_rounded)),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return ChangeLogScreen();
+                      },
+                    ),
+                  ),
+                },
+              ),
+              ListTile(
+                title: const Text("License Page"),
+                leading: const AppIconBadge(icon: Icon(Icons.gavel_outlined)),
+                trailing: const SettingsChevron(),
+                onTap: () => {
+                  showLicensePage(
+                    context: context,
+                    applicationName: "HIoB",
+                    applicationVersion: context.read<MetadataService>().version,
+                    applicationLegalese: "MPL-2.0 license",
+                    applicationIcon: const Icon(Icons.smartphone_sharp),
+                  ),
+                },
+              ),
+              ListTile(
+                title: const Text("Logs"),
+                leading: const AppIconBadge(
+                  icon: Icon(Icons.receipt_long_outlined),
+                ),
+                trailing: const SettingsChevron(),
+                onTap: () => {throw UnimplementedError("Show logs screen")},
+              ),
+            ],
           ),
         ],
       ),

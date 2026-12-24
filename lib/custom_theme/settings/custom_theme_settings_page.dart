@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/custom_theme/cubit/custom_theme_cubit.dart';
 import 'package:smart_home/custom_theme/custom_theme.dart';
 import 'package:smart_home/custom_theme/theme_repository.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
-import 'package:smart_home/utils/theme.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 
 class CustomThemeSettingsPage extends StatelessWidget {
@@ -18,7 +20,7 @@ class CustomThemeSettingsPage extends StatelessWidget {
           getAppLocalizations(context).custom_theme_settings_page_title,
         ),
       ),
-      body: _CustomThemeSettingsBody(),
+      body: const _CustomThemeSettingsBody(),
     );
   }
 }
@@ -32,19 +34,28 @@ class _CustomThemeSettingsBody extends StatelessWidget {
     /*
       TODO: Bloc Pattern etc.
      */
-    return Container(
-      margin: const EdgeInsets.only(left: 15, right: 15),
-      child: ListView(
-        children: [
-          _selectBrightnessMode(context, themeRepository),
-          const Divider(),
-          const Text("App Bar Elevation"),
-          _appBarElevationSlider(context, themeRepository),
-          const Text("Textscale (beta)", style: TextStyle(color: Colors.green)),
-          _scaleSlider(context, themeRepository),
-          _seedColorPicker(),
-        ],
-      ),
+    return ListView(
+      padding: AppTokens.pagePadding,
+      children: [
+        SettingsSection(
+          title: "Appearance",
+          children: [
+            Padding(
+              padding: AppTokens.cardPadding,
+              child: _selectBrightnessMode(context, themeRepository),
+            ),
+            _seedColorPicker(),
+          ],
+        ),
+        const SizedBox(height: AppTokens.spaceLg),
+        SettingsSection(
+          title: "Layout & Typography",
+          children: [
+            _appBarElevationSlider(context, themeRepository),
+            _scaleSlider(context, themeRepository),
+          ],
+        ),
+      ],
     );
   }
 
@@ -52,53 +63,51 @@ class _CustomThemeSettingsBody extends StatelessWidget {
     BuildContext context,
     ThemeRepository themeRepository,
   ) {
-    return InputFieldContainer.inputContainer(
-      child: DropdownButtonFormField<CustomThemeBrightness>(
-        decoration: const InputDecoration(border: OutlineInputBorder()),
-        initialValue: themeRepository.loadedCustomTheme.customThemeBrightness,
-        items: [
-          DropdownMenuItem(
-            value: CustomThemeBrightness.light,
-            child: Row(
-              children: [
-                const Icon(Icons.light_mode),
-                Container(margin: const EdgeInsets.only(left: 10)),
-                const Text("Light"),
-              ],
-            ),
+    return DropdownButtonFormField<CustomThemeBrightness>(
+      decoration: const InputDecoration(labelText: "Brightness"),
+      initialValue: themeRepository.loadedCustomTheme.customThemeBrightness,
+      items: const [
+        DropdownMenuItem(
+          value: CustomThemeBrightness.light,
+          child: Row(
+            children: [
+              Icon(Icons.light_mode_outlined, size: 20),
+              SizedBox(width: 10),
+              Text("Light"),
+            ],
           ),
-          DropdownMenuItem(
-            value: CustomThemeBrightness.dark,
-            child: Row(
-              children: [
-                const Icon(Icons.dark_mode),
-                Container(margin: const EdgeInsets.only(left: 10)),
-                const Text("Dark"),
-              ],
-            ),
+        ),
+        DropdownMenuItem(
+          value: CustomThemeBrightness.dark,
+          child: Row(
+            children: [
+              Icon(Icons.dark_mode_outlined, size: 20),
+              SizedBox(width: 10),
+              Text("Dark"),
+            ],
           ),
-          DropdownMenuItem(
-            value: CustomThemeBrightness.system,
-            child: Row(
-              children: [
-                const Icon(Icons.sync),
-                Container(margin: const EdgeInsets.only(left: 10)),
-                const Text("System"),
-              ],
-            ),
+        ),
+        DropdownMenuItem(
+          value: CustomThemeBrightness.system,
+          child: Row(
+            children: [
+              Icon(Icons.brightness_auto_outlined, size: 20),
+              SizedBox(width: 10),
+              Text("System"),
+            ],
           ),
-        ],
-        onChanged: (bri) {
-          if (bri == null) {
-          } else {
-            themeRepository.changeTheme(
-              customTheme: themeRepository.loadedCustomTheme.copyOf(
-                customThemeBrightness: bri,
-              ),
-            );
-          }
-        },
-      ),
+        ),
+      ],
+      onChanged: (bri) {
+        if (bri == null) {
+        } else {
+          themeRepository.changeTheme(
+            customTheme: themeRepository.loadedCustomTheme.copyOf(
+              customThemeBrightness: bri,
+            ),
+          );
+        }
+      },
     );
   }
 
@@ -108,23 +117,47 @@ class _CustomThemeSettingsBody extends StatelessWidget {
   ) {
     return StatefulBuilder(
       builder: (context, setState) {
-        return Slider(
-          value: themeRepository.loadedCustomTheme.appBarElevation,
-          min: 0,
-          max: 100,
-          label: themeRepository.loadedCustomTheme.appBarElevation
-              .round()
-              .toString(),
-          divisions: 20,
-          onChanged: (d) {
-            setState(() {
-              themeRepository.changeTheme(
-                customTheme: themeRepository.loadedCustomTheme.copyOf(
-                  appBarElevation: d,
-                ),
-              );
-            });
-          },
+        final elevation = themeRepository.loadedCustomTheme.appBarElevation;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            AppTokens.spaceMd,
+            AppTokens.spaceLg,
+            AppTokens.spaceSm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "App Bar Elevation",
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  StatusPill(label: elevation.round().toString()),
+                ],
+              ),
+              Slider(
+                value: elevation,
+                min: 0,
+                max: 100,
+                label: elevation.round().toString(),
+                divisions: 20,
+                onChanged: (d) {
+                  setState(() {
+                    themeRepository.changeTheme(
+                      customTheme: themeRepository.loadedCustomTheme.copyOf(
+                        appBarElevation: d,
+                      ),
+                    );
+                  });
+                },
+              ),
+            ],
+          ),
         );
       },
     );
@@ -133,21 +166,54 @@ class _CustomThemeSettingsBody extends StatelessWidget {
   Widget _scaleSlider(BuildContext context, ThemeRepository themeRepository) {
     return StatefulBuilder(
       builder: (context, setState) {
-        return Slider(
-          value: themeRepository.loadedCustomTheme.textScale,
-          min: 0.5,
-          max: 1.9,
-          label: themeRepository.loadedCustomTheme.textScale.toStringAsFixed(1),
-          divisions: 14,
-          onChanged: (d) {
-            setState(() {
-              themeRepository.changeTheme(
-                customTheme: themeRepository.loadedCustomTheme.copyOf(
-                  textScale: d,
-                ),
-              );
-            });
-          },
+        final semantic = context.semanticColors;
+        final textScale = themeRepository.loadedCustomTheme.textScale;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            AppTokens.spaceMd,
+            AppTokens.spaceLg,
+            AppTokens.spaceSm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    "Textscale",
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  StatusPill(
+                    label: "beta",
+                    backgroundColor: semantic.successContainer,
+                    foregroundColor: semantic.onSuccessContainer,
+                  ),
+                  const Spacer(),
+                  StatusPill(label: "${textScale.toStringAsFixed(1)}x"),
+                ],
+              ),
+              Slider(
+                value: textScale,
+                min: 0.5,
+                max: 1.9,
+                label: textScale.toStringAsFixed(1),
+                divisions: 14,
+                onChanged: (d) {
+                  setState(() {
+                    themeRepository.changeTheme(
+                      customTheme: themeRepository.loadedCustomTheme.copyOf(
+                        textScale: d,
+                      ),
+                    );
+                  });
+                },
+              ),
+            ],
+          ),
         );
       },
     );
@@ -170,12 +236,17 @@ class _ColorPickerListTileState extends State<_ColorPickerListTile> {
   Widget build(BuildContext context) {
     final themeRepository = context.read<ThemeRepository>();
     return ListTile(
-      leading: const Icon(Icons.color_lens),
+      leading: const AppIconBadge(icon: Icon(Icons.color_lens_outlined)),
       title: const Text("Seed color"),
       trailing: BlocBuilder<CustomThemeCubit, CustomThemeState>(
         bloc: CustomThemeCubit(themeRepository: themeRepository)..loadTheme(),
         builder: (context, state) {
           return ColorIndicator(
+            width: 32,
+            height: 32,
+            borderRadius: AppTokens.radiusSm,
+            hasBorder: true,
+            borderColor: context.colorScheme.outlineVariant,
             color: state.customTheme.customColorScheme.color,
             onSelect: () => _colorPicker(
               context,

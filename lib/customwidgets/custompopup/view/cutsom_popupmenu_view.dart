@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_home/customwidgets/custompopup/custom_popupmenu.dart';
 import 'package:smart_home/repository/custom_widget_repository.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CutsomPopupmenuView extends StatelessWidget {
   final CustomPopupmenu customPopupmenu;
@@ -24,33 +25,19 @@ class CutsomPopupmenuView extends StatelessWidget {
       expand: false,
       maxChildSize: 0.9,
       minChildSize: 0.1,
-      initialChildSize: 0.3,
-      builder: (context, scrollController) => SingleChildScrollView(
+      initialChildSize: 0.35,
+      builder: (context, scrollController) => ListView.separated(
         controller: scrollController,
-        child: Stack(
-          alignment: AlignmentDirectional.topCenter,
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              top: -15,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                width: 70,
-                height: 7,
-              ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: resolvedWidgets
-                  .map((e) => Card(child: e.widget))
-                  .toList(growable: false),
-            ),
-          ],
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          AppTokens.spaceXs,
+          AppTokens.spaceLg,
+          AppTokens.spaceXl,
         ),
+        itemCount: resolvedWidgets.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppTokens.spaceMd),
+        itemBuilder: (context, index) =>
+            Card(child: resolvedWidgets[index].widget),
       ),
     );
   }

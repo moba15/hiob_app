@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/services/impl/iobroker/settings_sync_manager.dart';
 import 'package:smart_home/settings/config_settings/bloc/config_bloc.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class ConfigSettingsPage extends StatelessWidget {
   const ConfigSettingsPage({super.key});
@@ -22,7 +24,7 @@ class ConfigSettingsPage extends StatelessWidget {
                 IconButton(
                   onPressed: () =>
                       context.read<ConfigBloc>().add(ConfigReloadEvent()),
-                  icon: const Icon(Icons.update, size: 30),
+                  icon: const Icon(Icons.refresh_rounded),
                   tooltip: "Reload",
                 ),
               ],
@@ -44,12 +46,8 @@ class ConfigSettingsPage extends StatelessWidget {
     if (name.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
-          content: Text(
-            "Name can't be empty",
-            style: TextStyle(color: Colors.red),
-          ),
+          content: Text("Name can't be empty"),
         ),
       );
 
@@ -64,22 +62,14 @@ class ConfigSettingsPage extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 duration: Duration(milliseconds: 700),
-                behavior: SnackBarBehavior.floating,
-                content: Text(
-                  "Successfully added",
-                  style: TextStyle(color: Colors.green),
-                ),
+                content: Text("Successfully added"),
               ),
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 duration: Duration(milliseconds: 1000),
-                behavior: SnackBarBehavior.floating,
-                content: Text(
-                  "Error adding",
-                  style: TextStyle(color: Colors.red),
-                ),
+                content: Text("Error adding"),
               ),
             );
           }
@@ -125,7 +115,7 @@ class _AddSettingTemplateDialog extends StatelessWidget {
           onPressed: () => {Navigator.pop(context)},
           child: const Text("Cancle"),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () => onAdd(textEditingController.text, context),
           child: const Text("Add"),
         ),
@@ -147,20 +137,27 @@ class _ConfigsListViewState extends State<_ConfigsListView> {
     return BlocBuilder<ConfigBloc, ConfigState>(
       builder: (context, state) {
         if (state.configs.isEmpty) {
-          return const Center(
-            child: Text("It looks like you don't have any settings to sync"),
+          return Center(
+            child: Padding(
+              padding: AppTokens.cardPadding,
+              child: Text(
+                "It looks like you don't have any settings to sync",
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           );
         }
-        return ListView.builder(
+        return ListView.separated(
+          padding: AppTokens.pagePadding,
           itemCount: state.configs.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppTokens.spaceMd),
           itemBuilder: (context, index) {
-            return Container(
-              margin: const EdgeInsets.only(left: 20, right: 20, top: 15),
-              height: 100,
-              child: _ConfigCard(
-                preConfig: state.configs[index],
-                selected: false,
-              ),
+            return _ConfigCard(
+              preConfig: state.configs[index],
+              selected: false,
             );
           },
         );
@@ -177,38 +174,45 @@ class _ConfigCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
     return Card(
-      color: selected ? Colors.green : null,
-      child: Align(
-        alignment: Alignment.center,
+      color: selected ? cs.primaryContainer : null,
+      child: Padding(
+        padding: AppTokens.cardPadding,
         child: Column(
-          mainAxisSize: MainAxisSize.max,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Spacer(),
-            Text(preConfig, style: const TextStyle(fontSize: 22)),
-            const Spacer(),
+            Text(preConfig, style: context.textTheme.titleMedium),
+            const SizedBox(height: AppTokens.spaceMd),
             Row(
               children: [
-                OutlinedButton(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (c) => _ConfigLoadingDialog(
-                      preConfig: preConfig,
-                      upload: true,
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (c) => _ConfigLoadingDialog(
+                        preConfig: preConfig,
+                        upload: true,
+                      ),
                     ),
+                    icon: const Icon(Icons.upload_rounded, size: 18),
+                    label: const Text("Upload Settings"),
                   ),
-                  child: const Text("Upload Settings"),
                 ),
-                const Spacer(),
-                OutlinedButton(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (c) => _ConfigLoadingDialog(
-                      preConfig: preConfig,
-                      upload: false,
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (c) => _ConfigLoadingDialog(
+                        preConfig: preConfig,
+                        upload: false,
+                      ),
                     ),
+                    icon: const Icon(Icons.download_rounded, size: 18),
+                    label: const Text("Load"),
                   ),
-                  child: const Text("Load"),
                 ),
               ],
             ),
@@ -222,8 +226,7 @@ class _ConfigCard extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(milliseconds: 700),
-        behavior: SnackBarBehavior.floating,
-        content: Text(text, style: const TextStyle(color: Colors.green)),
+        content: Text(text),
       ),
     );
   }
@@ -247,29 +250,28 @@ class _ConfigLoadingDialogState extends State<_ConfigLoadingDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text("Choose what to load: ${widget.preConfig}"),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
+      content: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              buildSelectionCardCard(
-                name: "Screens",
-                iconData: Icons.add_to_home_screen,
-                selected: screens,
-                onTap: () => setState(() {
-                  screens = !screens;
-                }),
-              ),
-              buildSelectionCardCard(
-                name: "Widgets",
-                iconData: Icons.widgets,
-                selected: widgets,
-                onTap: () => setState(() {
-                  widgets = !widgets;
-                }),
-              ),
-            ],
+          Expanded(
+            child: buildSelectionCardCard(
+              name: "Screens",
+              iconData: Icons.add_to_home_screen_outlined,
+              selected: screens,
+              onTap: () => setState(() {
+                screens = !screens;
+              }),
+            ),
+          ),
+          const SizedBox(width: AppTokens.spaceMd),
+          Expanded(
+            child: buildSelectionCardCard(
+              name: "Widgets",
+              iconData: Icons.widgets_outlined,
+              selected: widgets,
+              onTap: () => setState(() {
+                widgets = !widgets;
+              }),
+            ),
           ),
         ],
       ),
@@ -278,17 +280,13 @@ class _ConfigLoadingDialogState extends State<_ConfigLoadingDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text("Cancel"),
         ),
-        TextButton(
+        FilledButton.icon(
           onPressed: widget.upload ? upload : load,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              widget.upload ? const Text("Upload") : const Text("Load"),
-              widget.upload
-                  ? const Icon(Icons.upload)
-                  : const Icon(Icons.download),
-            ],
+          icon: Icon(
+            widget.upload ? Icons.upload_rounded : Icons.download_rounded,
+            size: 18,
           ),
+          label: Text(widget.upload ? "Upload" : "Load"),
         ),
       ],
     );
@@ -300,38 +298,57 @@ class _ConfigLoadingDialogState extends State<_ConfigLoadingDialog> {
     required VoidCallback onTap,
     required IconData iconData,
   }) {
+    final cs = context.colorScheme;
     return Card(
-      elevation: 2,
+      color: selected ? cs.primaryContainer.withValues(alpha: 0.55) : null,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: selected ? Colors.green : Colors.red, width: 2),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        side: BorderSide(
+          color: selected ? cs.primary : Theme.of(context).dividerColor,
+          width: selected ? 1.5 : AppTokens.borderWidth,
+        ),
       ),
-      shadowColor: Colors.green,
-      borderOnForeground: true,
-      surfaceTintColor: Colors.green,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(iconData, size: 35),
-            Row(
-              children: [
-                Container(margin: const EdgeInsets.only(left: 5)),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.spaceMd,
+            vertical: AppTokens.spaceLg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                iconData,
+                size: 28,
+                color: selected ? cs.primary : cs.onSurfaceVariant,
+              ),
+              const SizedBox(height: AppTokens.spaceSm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      name,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: selected ? cs.onPrimaryContainer : cs.onSurface,
+                      ),
+                    ),
                   ),
-                ),
-                Icon(
-                  selected ? Icons.check : Icons.close,
-                  color: selected ? Colors.green : Colors.red,
-                ),
-                Container(margin: const EdgeInsets.only(right: 5)),
-              ],
-            ),
-          ],
+                  const SizedBox(width: AppTokens.spaceXs),
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 18,
+                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -371,8 +388,7 @@ class _ConfigLoadingDialogState extends State<_ConfigLoadingDialog> {
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(milliseconds: 700),
-        behavior: SnackBarBehavior.floating,
-        content: Text(text, style: const TextStyle(color: Colors.green)),
+        content: Text(text),
       ),
     );
   }

@@ -96,28 +96,35 @@ class CustomNotification {
       return const Text("No Time");
     }
 
+    final timeString =
+        "${dateTime!.hour}:${dateTime!.minute < 10 ? ('0${dateTime!.minute}') : dateTime!.minute}:${dateTime!.second < 10 ? ('0${dateTime!.second}') : dateTime!.second}";
+    const timeStyle = TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 13,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+
     DateTime today = DateTime.now();
     if (today.year != dateTime!.year ||
         today.day != dateTime!.day ||
         today.month != dateTime!.month) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             "${dateTime!.day}.${dateTime!.month}.${dateTime!.year}",
-            style: const TextStyle(fontSize: 18),
+            style: const TextStyle(
+              fontSize: 12,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
-          Text(
-            "${dateTime!.hour}:${dateTime!.minute < 10 ? ('0${dateTime!.minute}') : dateTime!.minute}:${dateTime!.second < 10 ? ('0${dateTime!.second}') : dateTime!.second}",
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
+          Text(timeString, style: timeStyle),
         ],
       );
     }
 
-    return Text(
-      "${dateTime!.hour}:${dateTime!.minute < 10 ? ('0${dateTime!.minute}') : dateTime!.minute}:${dateTime!.second < 10 ? ('0${dateTime!.second}') : dateTime!.second}",
-      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-    );
+    return Text(timeString, style: timeStyle);
   }
 }
