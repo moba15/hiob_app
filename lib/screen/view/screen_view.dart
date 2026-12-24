@@ -5,6 +5,7 @@ import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart
 import 'package:smart_home/customwidgets/widgets/group/custom_group_widget.dart';
 import 'package:smart_home/repository/general_repository.dart';
 import 'package:smart_home/screen/screen.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class ScreenView extends StatelessWidget {
   final Screen screen;
@@ -13,11 +14,16 @@ class ScreenView extends StatelessWidget {
 
   Widget _buildTemplateCard(dynamic template) {
     if (template is CustomWidget) {
-      return Card(child: template.widget, key: ValueKey(template.id));
+      return Card(key: ValueKey(template.id), child: template.widget);
     } else if (template is CustomGroupWidget) {
-      return Card(child: template.widget, key: ValueKey(template.id));
+      return Card(key: ValueKey(template.id), child: template.widget);
     } else {
-      return const Text("Error 404");
+      return const Card(
+        child: Padding(
+          padding: AppTokens.cardPadding,
+          child: Text("Error 404"),
+        ),
+      );
     }
   }
 
@@ -28,20 +34,26 @@ class ScreenView extends StatelessWidget {
 
     return CustomScrollView(
       slivers: [
-        if (columnOverride != null && columnOverride > 0)
-          SliverMasonryGrid.count(
-            crossAxisCount: columnOverride,
-            itemBuilder: (context, index) =>
-                _buildTemplateCard(templates[index]),
-            childCount: templates.length,
-          )
-        else
-          SliverMasonryGrid.extent(
-            maxCrossAxisExtent: 400,
-            itemBuilder: (context, index) =>
-                _buildTemplateCard(templates[index]),
-            childCount: templates.length,
-          ),
+        SliverPadding(
+          padding: AppTokens.gridPadding,
+          sliver: columnOverride != null && columnOverride > 0
+              ? SliverMasonryGrid.count(
+                  crossAxisCount: columnOverride,
+                  mainAxisSpacing: AppTokens.spaceMd,
+                  crossAxisSpacing: AppTokens.spaceMd,
+                  itemBuilder: (context, index) =>
+                      _buildTemplateCard(templates[index]),
+                  childCount: templates.length,
+                )
+              : SliverMasonryGrid.extent(
+                  maxCrossAxisExtent: 400,
+                  mainAxisSpacing: AppTokens.spaceMd,
+                  crossAxisSpacing: AppTokens.spaceMd,
+                  itemBuilder: (context, index) =>
+                      _buildTemplateCard(templates[index]),
+                  childCount: templates.length,
+                ),
+        ),
       ],
     );
   }

@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/repository/notification_repository.dart';
 import 'package:smart_home/settings/notification_settings/cubit/notification_auth_cubit.dart';
 import 'package:smart_home/services/impl/iobroker/notification_service.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -85,42 +88,49 @@ class __NotificationSettingsBodyState extends State<_NotificationSettingsBody> {
     }
   }
 
-  Color _dummyStatusColor(NotificationAuthStatus status) {
+  Color _dummyStatusColor(BuildContext context, NotificationAuthStatus status) {
+    final semantic = context.semanticColors;
+    final cs = context.colorScheme;
     switch (status) {
       case NotificationAuthStatus.loggedOut:
-        return const Color.fromARGB(255, 224, 224, 224);
+        return semantic.neutralContainer;
       case NotificationAuthStatus.loggedInAndEnabled:
-        return const Color.fromARGB(255, 200, 230, 201);
+        return semantic.successContainer;
       case NotificationAuthStatus.error:
-        return const Color.fromARGB(255, 255, 205, 210);
+        return cs.errorContainer;
       case NotificationAuthStatus.nonAndroid:
-        return const Color.fromARGB(255, 200, 230, 201);
+        return semantic.infoContainer;
     }
   }
 
-  Color _dummyStatusForegroundColor(NotificationAuthStatus status) {
+  Color _dummyStatusForegroundColor(
+    BuildContext context,
+    NotificationAuthStatus status,
+  ) {
+    final semantic = context.semanticColors;
+    final cs = context.colorScheme;
     switch (status) {
       case NotificationAuthStatus.loggedOut:
-        return const Color.fromARGB(255, 66, 66, 66);
+        return semantic.onNeutralContainer;
       case NotificationAuthStatus.loggedInAndEnabled:
-        return const Color.fromARGB(255, 27, 94, 32);
+        return semantic.onSuccessContainer;
       case NotificationAuthStatus.error:
-        return const Color.fromARGB(255, 183, 28, 28);
+        return cs.onErrorContainer;
       case NotificationAuthStatus.nonAndroid:
-        return const Color.fromARGB(255, 27, 94, 32);
+        return semantic.onInfoContainer;
     }
   }
 
   IconData _dummyStatusIcon(NotificationAuthStatus status) {
     switch (status) {
       case NotificationAuthStatus.loggedOut:
-        return Icons.logout;
+        return Icons.logout_rounded;
       case NotificationAuthStatus.loggedInAndEnabled:
-        return Icons.check_circle;
+        return Icons.check_circle_outline_rounded;
       case NotificationAuthStatus.error:
-        return Icons.error;
+        return Icons.error_outline_rounded;
       case NotificationAuthStatus.nonAndroid:
-        return Icons.phone_android;
+        return Icons.phone_android_rounded;
     }
   }
 
@@ -138,101 +148,89 @@ class __NotificationSettingsBodyState extends State<_NotificationSettingsBody> {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppTokens.pagePadding,
       children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: notificationsEnabled,
-          title: Text(getAppLocalizations(context).background_notifications),
-          onChanged: (value) async {
-            await authCubit.onNotificationsToggle(value);
-            if (!mounted) {
-              return;
-            }
-            setState(() {});
-            if (value) {
-              showDialog(
-                context: context,
-                builder: (context) => const _InfoAlertDialog(),
-              );
-            }
-          },
+        SettingsSection(
+          children: [
+            SwitchListTile(
+              value: notificationsEnabled,
+              title: Text(
+                getAppLocalizations(context).background_notifications,
+              ),
+              onChanged: (value) async {
+                await authCubit.onNotificationsToggle(value);
+                if (!mounted) {
+                  return;
+                }
+                setState(() {});
+                if (value) {
+                  showDialog(
+                    context: context,
+                    builder: (context) => const _InfoAlertDialog(),
+                  );
+                }
+              },
+            ),
+          ],
         ),
         if (notificationsEnabled) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _uuidController,
-            decoration: const InputDecoration(
-              labelText: "User UUID",
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (value) async {
-              await authCubit.onCredentialsChanged(
-                userUuid: value,
-                password: _passwordController.text,
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passwordController,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: "Password",
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (value) async {
-              await authCubit.onCredentialsChanged(
-                userUuid: _uuidController.text,
-                password: value,
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () async {
-                await authCubit.login(
-                  userUuid: _uuidController.text,
-                  password: _passwordController.text,
-                );
-              },
-              icon: const Icon(Icons.login),
-              label: const Text("Login"),
-            ),
-          ),
-          const SizedBox(height: 12),
-          BlocBuilder<NotificationAuthCubit, NotificationAuthStatus>(
-            builder: (context, status) {
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+          const SizedBox(height: AppTokens.spaceLg),
+          SettingsSection(
+            title: "Account",
+            showDividers: false,
+            contentPadding: AppTokens.cardPadding,
+            children: [
+              TextField(
+                controller: _uuidController,
+                decoration: const InputDecoration(labelText: "User UUID"),
+                onChanged: (value) async {
+                  await authCubit.onCredentialsChanged(
+                    userUuid: value,
+                    password: _passwordController.text,
+                  );
+                },
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: "Password"),
+                onChanged: (value) async {
+                  await authCubit.onCredentialsChanged(
+                    userUuid: _uuidController.text,
+                    password: value,
+                  );
+                },
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    await authCubit.login(
+                      userUuid: _uuidController.text,
+                      password: _passwordController.text,
+                    );
+                  },
+                  icon: const Icon(Icons.login_rounded),
+                  label: const Text("Login"),
                 ),
-                decoration: BoxDecoration(
-                  color: _dummyStatusColor(status),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _dummyStatusIcon(status),
-                      size: 18,
-                      color: _dummyStatusForegroundColor(status),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              BlocBuilder<NotificationAuthCubit, NotificationAuthStatus>(
+                builder: (context, status) {
+                  return StatusBanner(
+                    icon: _dummyStatusIcon(status),
+                    label: "Status: ${_dummyStatusLabel(status)}",
+                    backgroundColor: _dummyStatusColor(context, status),
+                    foregroundColor: _dummyStatusForegroundColor(
+                      context,
+                      status,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      "Status: ${_dummyStatusLabel(status)}",
-                      style: TextStyle(
-                        color: _dummyStatusForegroundColor(status),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ],
@@ -245,34 +243,34 @@ class _InfoAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final semantic = context.semanticColors;
+    final bodyStyle = context.textTheme.bodyMedium?.copyWith(
+      color: cs.onSurface,
+      height: 1.45,
+    );
+
     return AlertDialog(
-      icon: const Icon(Icons.info),
-      title: const Text(
-        "Important",
-        style: TextStyle(color: Color.fromARGB(255, 244, 67, 54)),
-      ),
-      content: RichText(
-        text: TextSpan(
+      icon: Icon(Icons.info_outline_rounded, color: cs.primary),
+      title: Text("Important", style: TextStyle(color: cs.error)),
+      content: Text.rich(
+        TextSpan(
+          style: bodyStyle,
           children: [
-            const TextSpan(text: "This a ", style: TextStyle(fontSize: 25)),
-            const TextSpan(
+            const TextSpan(text: "This is a "),
+            TextSpan(
               text: "beta",
               style: TextStyle(
-                color: Color.fromARGB(255, 76, 175, 80),
-                fontWeight: FontWeight.bold,
-                fontSize: 25,
+                color: semantic.success,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const TextSpan(text: " feature!", style: TextStyle(fontSize: 25)),
-            const TextSpan(
-              text: "Please read the ",
-              style: TextStyle(fontSize: 25),
-            ),
+            const TextSpan(text: " feature! Please read the "),
             TextSpan(
               text: "docs",
-              style: const TextStyle(
-                fontSize: 25,
-                color: Color.fromARGB(255, 33, 150, 243),
+              style: TextStyle(
+                color: cs.primary,
+                fontWeight: FontWeight.w600,
                 decoration: TextDecoration.underline,
               ),
               recognizer: TapGestureRecognizer()
@@ -285,13 +283,11 @@ class _InfoAlertDialog extends StatelessWidget {
                   );
                 },
             ),
-            const TextSpan(text: "."),
+            const TextSpan(text: ".\n\n"),
             TextSpan(
-              text:
-                  "\nhttps://github.com/moba15/ioBroker.hiob/tree/development/docs\n\n",
-              style: const TextStyle(
-                fontSize: 15,
-                color: Color.fromARGB(255, 33, 150, 243),
+              text: "https://github.com/moba15/ioBroker.hiob/tree/development/docs",
+              style: context.textTheme.bodySmall?.copyWith(
+                color: cs.primary,
                 decoration: TextDecoration.underline,
               ),
               recognizer: TapGestureRecognizer()
@@ -305,19 +301,25 @@ class _InfoAlertDialog extends StatelessWidget {
                 },
             ),
             const TextSpan(
-              text: "\nYou need minimum Adapter version:\n",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+              text: "\n\nMinimum required Adapter version:\n",
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
-            const TextSpan(
+            TextSpan(
               text: "0.0.66-beta.0",
               style: TextStyle(
-                fontSize: 25,
-                color: Color.fromARGB(255, 255, 152, 0),
+                color: semantic.warning,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text("OK"),
+        ),
+      ],
     );
   }
 }

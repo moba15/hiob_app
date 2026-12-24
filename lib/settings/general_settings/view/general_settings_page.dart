@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/manager/file_manager.dart';
 import 'package:smart_home/repository/general_repository.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 
 /*
@@ -22,7 +24,7 @@ class GeneralSettingsPage extends StatelessWidget {
             onPressed: () => {
               Navigator.popUntil(context, (route) => route.isFirst),
             },
-            icon: const Icon(Icons.home),
+            icon: const Icon(Icons.home_outlined),
           ),
         ],
       ),
@@ -39,78 +41,94 @@ class _GeneralSettingsView extends StatelessWidget {
     FileManager fileManager = context.read<FileManager>();
     GeneralRepository generalManager = context.read<GeneralRepository>();
     return ListView(
+      padding: AppTokens.pagePadding,
       children: [
-        ListTile(
-          title: Text(getAppLocalizations(context).export),
-          trailing: IconButton(
-            icon: const Icon(Icons.import_export),
-            onPressed: () => {fileManager.export(context)},
-          ),
-          onTap: () => {fileManager.export(context)},
+        SettingsSection(
+          title: "Backup",
+          children: [
+            ListTile(
+              leading: const AppIconBadge(icon: Icon(Icons.upload_outlined)),
+              title: Text(getAppLocalizations(context).export),
+              trailing: const SettingsChevron(),
+              onTap: () => {fileManager.export(context)},
+            ),
+            ListTile(
+              leading: const AppIconBadge(icon: Icon(Icons.download_outlined)),
+              title: Text(getAppLocalizations(context).import),
+              trailing: const SettingsChevron(),
+              onTap: () => {context.read<FileManager>().import(context)},
+            ),
+          ],
         ),
-        ListTile(
-          title: Text(getAppLocalizations(context).import),
-          trailing: IconButton(
-            icon: const Icon(Icons.import_export),
-            onPressed: () => {context.read<FileManager>().import(context)},
-          ),
-          onTap: () => {context.read<FileManager>().import(context)},
-        ),
-        StatefulBuilder(
-          builder: (_, setState) {
-            return SwitchListTile(
-              value: generalManager.vibrateEnabled,
-              onChanged: (v) {
-                setState(() {
-                  generalManager.updateVibrateEnabled(v);
-                });
+        const SizedBox(height: AppTokens.spaceLg),
+        SettingsSection(
+          title: "Interface",
+          children: [
+            StatefulBuilder(
+              builder: (_, setState) {
+                return SwitchListTile(
+                  value: generalManager.vibrateEnabled,
+                  onChanged: (v) {
+                    setState(() {
+                      generalManager.updateVibrateEnabled(v);
+                    });
+                  },
+                  title: Text(getAppLocalizations(context).vibration),
+                );
               },
-              title: Text(getAppLocalizations(context).vibration),
-            );
-          },
-        ),
-        StatefulBuilder(
-          builder: (_, setState) {
-            return SwitchListTile(
-              value: generalManager.useBottomTabBar,
-              onChanged: (value) {
-                setState(() {
-                  generalManager.updateUseBottomTabBar(value);
-                });
+            ),
+            StatefulBuilder(
+              builder: (_, setState) {
+                return SwitchListTile(
+                  value: generalManager.useBottomTabBar,
+                  onChanged: (value) {
+                    setState(() {
+                      generalManager.updateUseBottomTabBar(value);
+                    });
+                  },
+                  title: const Text("Bottom tab bar"),
+                  subtitle: const Text(
+                    "Place the scrollable tab list at the bottom of the screen.",
+                  ),
+                );
               },
-              title: const Text("Bottom tab bar"),
-              subtitle: const Text(
-                "Place the scrollable tab list at the bottom of the screen.",
-              ),
-            );
-          },
+            ),
+            StatefulBuilder(
+              builder: (_, setState) {
+                return ListTile(
+                  title: const Text("Grid columns"),
+                  subtitle: const Text(
+                    "Override the automatic column count on screens.",
+                  ),
+                  trailing: DropdownButtonHideUnderline(
+                    child: DropdownButton<int?>(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      value: generalManager.screenColumns,
+                      items: const [
+                        DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text("Auto"),
+                        ),
+                        DropdownMenuItem<int?>(value: 1, child: Text("1")),
+                        DropdownMenuItem<int?>(value: 2, child: Text("2")),
+                        DropdownMenuItem<int?>(value: 3, child: Text("3")),
+                        DropdownMenuItem<int?>(value: 4, child: Text("4")),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          generalManager.updateScreenColumns(value);
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
-        StatefulBuilder(
-          builder: (_, setState) {
-            return ListTile(
-              title: const Text("Grid columns"),
-              subtitle: const Text(
-                "Override the automatic column count on screens.",
-              ),
-              trailing: DropdownButton<int?>(
-                value: generalManager.screenColumns,
-                items: const [
-                  DropdownMenuItem<int?>(value: null, child: Text("Auto")),
-                  DropdownMenuItem<int?>(value: 1, child: Text("1")),
-                  DropdownMenuItem<int?>(value: 2, child: Text("2")),
-                  DropdownMenuItem<int?>(value: 3, child: Text("3")),
-                  DropdownMenuItem<int?>(value: 4, child: Text("4")),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    generalManager.updateScreenColumns(value);
-                  });
-                },
-              ),
-            );
-          },
-        ),
+        const SizedBox(height: AppTokens.spaceLg),
         const _DeviceInfo(),
+        const SizedBox(height: AppTokens.spaceLg),
         const _CustomLoggerSettings(),
       ],
     );
@@ -122,39 +140,39 @@ class _DeviceInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(left: 5, right: 5, top: 10),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: TextFormField(
-                  initialValue: context.read<GeneralRepository>().deviceName,
-                  decoration: InputDecoration(
-                    labelText: getAppLocalizations(context).device_name,
-                  ),
-                  onChanged: (name) {
-                    context.read<GeneralRepository>().updateDeviceName(name);
-                  },
+    return SettingsSection(
+      title: "Device",
+      showDividers: false,
+      contentPadding: AppTokens.cardPadding,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: TextFormField(
+                initialValue: context.read<GeneralRepository>().deviceName,
+                decoration: InputDecoration(
+                  labelText: getAppLocalizations(context).device_name,
+                ),
+                onChanged: (name) {
+                  context.read<GeneralRepository>().updateDeviceName(name);
+                },
+              ),
+            ),
+            const SizedBox(width: AppTokens.spaceMd),
+            Expanded(
+              flex: 1,
+              child: TextFormField(
+                enabled: false,
+                initialValue: context.read<GeneralRepository>().deviceID,
+                decoration: InputDecoration(
+                  labelText: getAppLocalizations(context).device_id,
                 ),
               ),
-              Container(margin: const EdgeInsets.only(left: 10, right: 5)),
-              Expanded(
-                flex: 1,
-                child: TextFormField(
-                  enabled: false,
-                  initialValue: context.read<GeneralRepository>().deviceID,
-                  decoration: InputDecoration(
-                    labelText: getAppLocalizations(context).device_id,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -170,7 +188,8 @@ class __CustomLoggerSettingsState extends State<_CustomLoggerSettings> {
   @override
   Widget build(BuildContext context) {
     final generalManager = context.read<GeneralRepository>();
-    return Column(
+    return SettingsSection(
+      title: "Logging",
       children: [
         SwitchListTile(
           title: const Text("Enable DebugLogs"),

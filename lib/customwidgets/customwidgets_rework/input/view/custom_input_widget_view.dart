@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/input/custom_input_widget.dart';
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomInputWidgetView extends StatefulWidget {
   final CustomInputWidget customInputWidget;
@@ -43,72 +44,77 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
   Widget build(BuildContext context) {
     final dataPoint = widget.customInputWidget.dataPoint;
     if (dataPoint == null) {
-      return const Text("Device not found");
+      return const ListTile(title: Text("Device not found"));
     }
 
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      child: BlocSelector<DeviceStateBloc, DeviceState, dynamic>(
-        selector: (state) => state.getValue(dataPoint),
-        builder: (context, currentValue) {
-          _syncController(currentValue);
+    return BlocSelector<DeviceStateBloc, DeviceState, dynamic>(
+      selector: (state) => state.getValue(dataPoint),
+      builder: (context, currentValue) {
+        _syncController(currentValue);
 
-          final onChanged =
-              widget.customInputWidget.customInputSendMethod ==
-                  CustomInputSendMethod.onChanged
-              ? send
-              : null;
-          final onSubmitted =
-              widget.customInputWidget.customInputSendMethod ==
-                  CustomInputSendMethod.onSubmitted
-              ? send
-              : null;
-          final hintText =
-              widget.customInputWidget.customInputDisplayConentType ==
-                  CustomInputDisplayConentType.hintText
-              ? currentValue?.toString()
-              : widget.customInputWidget.hintText;
-          final String labelText =
-              widget.customInputWidget.label == null ||
-                  widget.customInputWidget.label!.isEmpty
-              ? widget.customInputWidget.name
-              : widget.customInputWidget.label!;
-          final labelStyle =
-              widget.customInputWidget.customTheme?.labelTheme?.textStyle;
-          final Text label = Text(labelText, style: labelStyle);
+        final onChanged =
+            widget.customInputWidget.customInputSendMethod ==
+                CustomInputSendMethod.onChanged
+            ? send
+            : null;
+        final onSubmitted =
+            widget.customInputWidget.customInputSendMethod ==
+                CustomInputSendMethod.onSubmitted
+            ? send
+            : null;
+        final hintText =
+            widget.customInputWidget.customInputDisplayConentType ==
+                CustomInputDisplayConentType.hintText
+            ? currentValue?.toString()
+            : widget.customInputWidget.hintText;
+        final String labelText =
+            widget.customInputWidget.label == null ||
+                widget.customInputWidget.label!.isEmpty
+            ? widget.customInputWidget.name
+            : widget.customInputWidget.label!;
+        final labelStyle =
+            widget.customInputWidget.customTheme?.labelTheme?.textStyle;
+        final Text label = Text(labelText, style: labelStyle);
 
-          if (!widget.customInputWidget.fullSize) {
-            return ListTile(
-              onLongPress: () {
-                widget.customInputWidget.customPopupmenu?.tryOpen(context);
-              },
-              title: label,
-              trailing: FractionallySizedBox(
-                widthFactor: 0.4,
-                child: TextField(
-                  controller: _textEditingController,
-                  onChanged: onChanged != null
-                      ? (v) => onChanged(v, context.read<DeviceStateBloc>())
-                      : null,
-                  onSubmitted: onSubmitted != null
-                      ? (v) => onSubmitted(v, context.read<DeviceStateBloc>())
-                      : null,
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    suffixText: widget.customInputWidget.suffix,
-                    labelStyle: labelStyle,
-                    labelText: labelText,
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                  ),
-                ),
-              ),
-            );
-          }
-
-          return GestureDetector(
+        if (!widget.customInputWidget.fullSize) {
+          return ListTile(
             onLongPress: () {
               widget.customInputWidget.customPopupmenu?.tryOpen(context);
             },
+            title: label,
+            trailing: FractionallySizedBox(
+              widthFactor: 0.45,
+              child: TextField(
+                controller: _textEditingController,
+                onChanged: onChanged != null
+                    ? (v) => onChanged(v, context.read<DeviceStateBloc>())
+                    : null,
+                onSubmitted: onSubmitted != null
+                    ? (v) => onSubmitted(v, context.read<DeviceStateBloc>())
+                    : null,
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.spaceMd,
+                    vertical: 10,
+                  ),
+                  hintText: hintText,
+                  suffixText: widget.customInputWidget.suffix,
+                ),
+              ),
+            ),
+          );
+        }
+
+        return GestureDetector(
+          onLongPress: () {
+            widget.customInputWidget.customPopupmenu?.tryOpen(context);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceLg,
+              vertical: AppTokens.spaceMd,
+            ),
             child: TextField(
               controller: _textEditingController,
               onChanged: onChanged != null
@@ -124,9 +130,9 @@ class _CustomInputWidgetViewState extends State<CustomInputWidgetView> {
                 floatingLabelBehavior: FloatingLabelBehavior.always,
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

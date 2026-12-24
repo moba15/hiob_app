@@ -10,6 +10,9 @@ import 'package:smart_home/repository/custom_widget_repository.dart';
 import 'package:smart_home/repository/screen_repository.dart';
 import 'package:smart_home/services/service_container.dart';
 import 'package:smart_home/settings/screen_setting/screen_list/cubit/screen_list_cubit.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 import 'package:smart_home/utils/app_locallization_shortcut.dart';
 import 'package:smart_home/utils/icon_data_wrapper.dart';
 import 'package:smart_home/utils/widgets/template_adder/template_adder.dart';
@@ -89,89 +92,99 @@ class _TemplateAdderState extends State<TemplateAdder> {
                 }
                 Navigator.popUntil(context, (route) => route.isFirst);
               },
-              icon: const Icon(Icons.home),
+              icon: const Icon(Icons.home_outlined),
             ),
           ],
         ),
-        floatingActionButton: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 31),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: FloatingActionButton(
-                  onPressed: addTemplate,
-                  child: const Icon(Icons.add),
-                ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.colorScheme.surface,
+            border: Border(
+              top: BorderSide(
+                color: Theme.of(context).dividerColor,
+                width: AppTokens.borderWidth,
               ),
             ),
-            Container(
-              padding: const EdgeInsets.only(left: 90),
-              alignment: Alignment.bottomLeft,
-              child: FloatingActionButton(
-                heroTag: "d",
-                onPressed: addGroup,
-                child: const Icon(Icons.group_add),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceLg,
+                vertical: AppTokens.spaceMd,
+              ),
+              child: Row(
+                children: [
+                  IconButton.filledTonal(
+                    onPressed: addTemplate,
+                    tooltip: "Add widget",
+                    icon: const Icon(Icons.add_rounded),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  IconButton.filledTonal(
+                    onPressed: addGroup,
+                    tooltip: "Add group",
+                    icon: const Icon(Icons.group_add_outlined),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  IconButton.filledTonal(
+                    onPressed: addLine,
+                    tooltip: "Add divider",
+                    icon: const Icon(Icons.splitscreen_outlined),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: () => {_save(), Navigator.pop(context)},
+                    icon: const Icon(Icons.save_outlined, size: 18),
+                    label: Text(getAppLocalizations(context).save),
+                  ),
+                ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.only(left: 149),
-              alignment: Alignment.bottomLeft,
-              child: FloatingActionButton(
-                heroTag: "dasd",
-                onPressed: addLine,
-                child: const Icon(Icons.splitscreen),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: FloatingActionButton(
-                heroTag: "tag",
-                onPressed: () => {_save(), Navigator.pop(context)},
-                child: const Icon(Icons.save),
-              ),
-            ),
-          ],
+          ),
         ),
-        body: Center(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceLg),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                margin: const EdgeInsets.only(left: 20.0, right: 20.0, top: 15),
-                child: TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(labelText: "Name"),
-                  keyboardType: TextInputType.text,
-                ),
-              ),
-              Container(
-                margin: const EdgeInsets.only(
-                  left: 20.0,
-                  right: 20.0,
-                  top: 10,
-                  bottom: 5,
-                ),
-                child: IconPickerTemplate(
-                  onChange: (IconWrapper? iconWrapper) {
-                    widget.iconDataChange(iconWrapper);
-                  },
-                  selected: currentIconWrapper ?? const IconWrapper(),
-                ),
-              ),
-              if (widget.toggle != null) widget.toggle!,
-              Expanded(
+              const SizedBox(height: AppTokens.spaceMd),
+              Card(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 20.0, right: 20.0),
-                  child: BlocProvider(
-                    create: (_) =>
-                        ScreenListCubit(screenManager: widget.screenManager),
-                    child: WidgetTemplateListPage(
-                      screenManager: widget.screenManager,
-                      widgetTemplates: widget.templates,
-                      onReorder: widget.reorderTemplate,
-                      removeTemplate: widget.removeTemplate,
-                    ),
+                  padding: AppTokens.cardPadding,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: nameController,
+                        decoration: const InputDecoration(labelText: "Name"),
+                        keyboardType: TextInputType.text,
+                      ),
+                      const SizedBox(height: AppTokens.spaceMd),
+                      IconPickerTemplate(
+                        onChange: (IconWrapper? iconWrapper) {
+                          widget.iconDataChange(iconWrapper);
+                        },
+                        selected: currentIconWrapper ?? const IconWrapper(),
+                      ),
+                      if (widget.toggle != null) ...[
+                        const SizedBox(height: AppTokens.spaceXs),
+                        widget.toggle!,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Expanded(
+                child: BlocProvider(
+                  create: (_) =>
+                      ScreenListCubit(screenManager: widget.screenManager),
+                  child: WidgetTemplateListPage(
+                    screenManager: widget.screenManager,
+                    widgetTemplates: widget.templates,
+                    onReorder: widget.reorderTemplate,
+                    removeTemplate: widget.removeTemplate,
                   ),
                 ),
               ),
@@ -347,21 +360,11 @@ class WidgetTemplateListPage extends StatelessWidget {
           return Dismissible(
             key: ValueKey(widgetTemplates[index]),
             onDismissed: (d) => removeTemplate(index),
-            background: Container(
-              color: Colors.red,
+            background: const DeleteSwipeBackground(
               alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
-            secondaryBackground: Container(
-              color: Colors.red,
+            secondaryBackground: const DeleteSwipeBackground(
               alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
             direction: DismissDirection.endToStart,
             child: CustomGroupWidgetTile(
@@ -371,21 +374,11 @@ class WidgetTemplateListPage extends StatelessWidget {
         } else if (widgetTemplates.length > index &&
             widgetTemplates[index] is CustomDivisionlineWidget) {
           return Dismissible(
-            background: Container(
-              color: Colors.red,
+            background: const DeleteSwipeBackground(
               alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
-            secondaryBackground: Container(
-              color: Colors.red,
+            secondaryBackground: const DeleteSwipeBackground(
               alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
             direction: DismissDirection.endToStart,
             onDismissed: (d) {
@@ -402,21 +395,11 @@ class WidgetTemplateListPage extends StatelessWidget {
         } else if (widgetTemplates.length > index &&
             widgetTemplates[index] is CustomWidget) {
           return Dismissible(
-            background: Container(
-              color: Colors.red,
+            background: const DeleteSwipeBackground(
               alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
-            secondaryBackground: Container(
-              color: Colors.red,
+            secondaryBackground: const DeleteSwipeBackground(
               alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(left: 10.0, right: 20.0),
-                child: const Icon(Icons.delete_forever),
-              ),
             ),
             direction: DismissDirection.endToStart,
             onDismissed: (d) => removeTemplate(index),

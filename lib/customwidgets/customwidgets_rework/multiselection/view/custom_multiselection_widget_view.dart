@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home/customwidgets/custom_theme_for_widget/widget_theme.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/multiselection/custom_multiselection_widget.dart';
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomMultiselectionWidgetView extends StatefulWidget {
   final CustomMultiselectionWidget customMultiselectionWidget;
@@ -43,7 +44,7 @@ class _CustomMultiselectionWidgetViewState
   Widget build(BuildContext context) {
     if (widget.customMultiselectionWidget.dataPoint == null ||
         widget.customMultiselectionWidget.dataPoint!.isEmpty) {
-      return const Text("Data point is required");
+      return const ListTile(title: Text("Data point is required"));
     }
     return BlocBuilder<DeviceStateBloc, DeviceState>(
       buildWhen: (previous, current) =>
@@ -56,7 +57,7 @@ class _CustomMultiselectionWidgetViewState
           },
           title: Text(title, style: theme?.labelTheme?.textStyle),
           trailing: FractionallySizedBox(
-            widthFactor: 0.4,
+            widthFactor: 0.45,
             child: getDropdown(
               state
                   .getValue(widget.customMultiselectionWidget.dataPoint)
@@ -81,6 +82,13 @@ class _CustomMultiselectionWidgetViewState
     return DropdownButtonFormField<String>(
       isExpanded: true,
       initialValue: selected,
+      decoration: const InputDecoration(
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppTokens.spaceMd,
+          vertical: 10,
+        ),
+      ),
       onChanged: (newValue) {
         String value = "";
         widget.customMultiselectionWidget.selections.forEach((key, v) {

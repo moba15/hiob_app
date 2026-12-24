@@ -6,6 +6,8 @@ import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'package:smart_home/model/device/device_interface.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:smart_home/services/service_container.dart';
+import 'package:smart_home/ui/app_primitives.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
 
 class CustomValueWidgetView extends StatefulWidget {
   final CustomValueWidget customValueWidget;
@@ -82,8 +84,11 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
             (widget.customValueWidget.prefix ?? "") +
             displayValue +
             (widget.customValueWidget.suffix ?? "");
+        final valueStyle = context.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
         return ListTile(
-          visualDensity: VisualDensity.compact,
           onLongPress: () => onLongPress(),
           onTap: onTap,
           title: Row(
@@ -117,21 +122,14 @@ class _CustomValueWidgetViewState extends State<CustomValueWidgetView> {
             ],
           ),
           //subtitle: dataPoint.device?.getDeviceStatus() != DeviceStatus.ready ? const  Text("U/A", style: TextStyle(color: Colors.red),) : null,
-          trailing: rawValue is double
-              ? Text(
-                  displayValue,
-                  style: const TextStyle(fontSize: 16),
-                  overflow: TextOverflow.fade,
-                )
-              : Container(
-                  constraints: const BoxConstraints(maxWidth: 200),
-                  child: Text(
-                    displayValue,
-                    style: const TextStyle(fontSize: 16),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                  ),
-                ),
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 180),
+            child: StatusPill(
+              label: displayValue,
+              textStyle: valueStyle,
+              maxLines: rawValue is double ? 1 : 2,
+            ),
+          ),
         );
       },
     );
@@ -178,13 +176,15 @@ class _ValueDialog extends StatelessWidget {
         ),
       ],
       title: Text(title),
-      content: Text(
-        context
-                .read<DeviceServiceInterface>()
-                .getDeviceValue(device: DeviceInterface(id: dataPointId))
-                ?.toString() ??
-            "No value found",
-        style: const TextStyle(fontSize: 17),
+      content: SelectionArea(
+        child: Text(
+          context
+                  .read<DeviceServiceInterface>()
+                  .getDeviceValue(device: DeviceInterface(id: dataPointId))
+                  ?.toString() ??
+              "No value found",
+          style: context.textTheme.bodyLarge,
+        ),
       ),
     );
   }

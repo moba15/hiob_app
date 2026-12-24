@@ -6,6 +6,7 @@ import 'package:smart_home/customwidgets/customwidgets_rework/table/custom_table
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
 import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomTableWidgetView extends StatefulWidget {
   final CustomTableWidget customTableWidget;
@@ -61,7 +62,10 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
         List<Map<String, dynamic>> data = [];
         final value = state.getValue(widget.customTableWidget.dataPoint);
         if (value is! String) {
-          return const Text("No valid data format");
+          return const Padding(
+            padding: AppTokens.cardPadding,
+            child: Text("No valid data format"),
+          );
         }
         List<dynamic> raw = jsonDecode(value ?? "[]");
         for (Map m in raw) {
@@ -73,31 +77,42 @@ class _CustomTableWidgetViewState extends State<CustomTableWidgetView> {
         if (rowsPerPage <= 0) {
           rowsPerPage = 1;
         }
-        return PaginatedDataTable(
-          header: Text(widget.customTableWidget.header ?? ""),
-          headingRowHeight: 30,
-          sortColumnIndex: sortedColumn,
-          sortAscending: sortedAsc,
-          rowsPerPage: rowsPerPage,
-          columns: widget.customTableWidget.columns.entries
-              .map(
-                (e) => DataColumn(
-                  label: Text(e.value),
-                  onSort: (i, asc) => _sortByKey(
-                    i,
-                    data,
-                    asc,
-                    widget.customTableWidget.columns.keys.toList(),
+        return Theme(
+          data: Theme.of(context).copyWith(
+            cardTheme: const CardThemeData(
+              color: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(),
+            ),
+          ),
+          child: PaginatedDataTable(
+            header: Text(widget.customTableWidget.header ?? ""),
+            headingRowHeight: 40,
+            sortColumnIndex: sortedColumn,
+            sortAscending: sortedAsc,
+            rowsPerPage: rowsPerPage,
+            columns: widget.customTableWidget.columns.entries
+                .map(
+                  (e) => DataColumn(
+                    label: Text(e.value),
+                    onSort: (i, asc) => _sortByKey(
+                      i,
+                      data,
+                      asc,
+                      widget.customTableWidget.columns.keys.toList(),
+                    ),
                   ),
-                ),
-              )
-              .toList(),
-          source: _DataSource(
-            data: data,
-            columnKeys: widget.customTableWidget.columns.keys.toList(),
-            asc: sortedAsc,
-            sort: sort,
-            sortCol: sortedColumn,
+                )
+                .toList(),
+            source: _DataSource(
+              data: data,
+              columnKeys: widget.customTableWidget.columns.keys.toList(),
+              asc: sortedAsc,
+              sort: sort,
+              sortCol: sortedColumn,
+            ),
           ),
         );
       },

@@ -4,11 +4,13 @@ class CustomSliderThumbValueCircle extends SliderComponentShape {
   final double thumbRadius;
   final int max;
   final int min;
+  final Color? textColor;
 
   CustomSliderThumbValueCircle({
     required this.thumbRadius,
     this.max = 100,
     this.min = 0,
+    this.textColor,
   });
 
   @override
@@ -33,18 +35,19 @@ class CustomSliderThumbValueCircle extends SliderComponentShape {
   }) {
     final Canvas canvas = context.canvas;
 
+    final Color thumbColor = sliderTheme.thumbColor ?? Colors.blue;
+    final Color resolvedTextColor =
+        textColor ?? sliderTheme.valueIndicatorTextStyle?.color ?? Colors.white;
+
     final paint = Paint()
-      ..color =
-          sliderTheme.thumbColor ??
-          Colors
-              .blue //Thumb Background Color
+      ..color = thumbColor
       ..style = PaintingStyle.fill;
 
     TextSpan span = TextSpan(
       style: TextStyle(
-        fontSize: thumbRadius * .8,
+        fontSize: thumbRadius * .75,
         fontWeight: FontWeight.w700,
-        //Text Color of Value on Thumb
+        color: resolvedTextColor,
       ),
       text: getValue(value),
     );

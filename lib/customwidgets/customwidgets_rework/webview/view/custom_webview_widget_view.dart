@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/webview/custom_webview_widget.dart';
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomWebViewWidgetView extends StatefulWidget {
   final CustomWebViewWidget customWebViewWidget;
@@ -79,15 +80,21 @@ class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
   }
 
   Widget _buildImage(String targetUrl) {
-    return SizedBox(
-      height: widget.customWebViewWidget.height.toDouble(),
-      child: Image.network(
-        targetUrl,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => Center(
-          child: Text(
-            'Failed to load image: $error',
-            textAlign: TextAlign.center,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      child: SizedBox(
+        height: widget.customWebViewWidget.height.toDouble(),
+        child: Image.network(
+          targetUrl,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => Center(
+            child: Padding(
+              padding: AppTokens.cardPadding,
+              child: Text(
+                'Failed to load image: $error',
+                textAlign: TextAlign.center,
+              ),
+            ),
           ),
         ),
       ),
@@ -95,26 +102,29 @@ class _CustomWebViewWidgetViewState extends State<CustomWebViewWidgetView> {
   }
 
   Widget _buildWebView(String initialUrl) {
-    return GestureDetector(
-      onLongPress: () {
-        _webViewController?.reload();
-      },
-      child: SizedBox(
-        height: widget.customWebViewWidget.height.toDouble(),
-        child: InAppWebView(
-          gestureRecognizers: {
-            Factory<VerticalDragGestureRecognizer>(
-              () => VerticalDragGestureRecognizer(),
-            ),
-            Factory<HorizontalDragGestureRecognizer>(
-              () => HorizontalDragGestureRecognizer(),
-            ),
-          },
-          initialUrlRequest: URLRequest(url: WebUri(initialUrl)),
-          onReceivedError: (controller, request, error) =>
-              debugPrint('WebView error: $error'),
-          initialSettings: _webViewSettings,
-          onWebViewCreated: (controller) => _webViewController = controller,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      child: GestureDetector(
+        onLongPress: () {
+          _webViewController?.reload();
+        },
+        child: SizedBox(
+          height: widget.customWebViewWidget.height.toDouble(),
+          child: InAppWebView(
+            gestureRecognizers: {
+              Factory<VerticalDragGestureRecognizer>(
+                () => VerticalDragGestureRecognizer(),
+              ),
+              Factory<HorizontalDragGestureRecognizer>(
+                () => HorizontalDragGestureRecognizer(),
+              ),
+            },
+            initialUrlRequest: URLRequest(url: WebUri(initialUrl)),
+            onReceivedError: (controller, request, error) =>
+                debugPrint('WebView error: $error'),
+            initialSettings: _webViewSettings,
+            onWebViewCreated: (controller) => _webViewController = controller,
+          ),
         ),
       ),
     );

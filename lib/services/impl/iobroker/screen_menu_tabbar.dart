@@ -77,6 +77,19 @@ class ScreenTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tab(text: screen.name, icon: screen.iconWrapper.icon);
+    return Tab(
+      height: 40,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconTheme.merge(
+            data: const IconThemeData(size: 18),
+            child: screen.iconWrapper.icon,
+          ),
+          const SizedBox(width: 6),
+          Text(screen.name),
+        ],
+      ),
+    );
   }
 }

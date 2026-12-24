@@ -6,6 +6,8 @@ import 'package:smart_home/customwidgets/customwidgets_rework/colorpicker/custom
 import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 
 import 'package:smart_home/services/device/device_service_interface.dart';
+import 'package:smart_home/ui/app_semantic_colors.dart';
+import 'package:smart_home/ui/app_tokens.dart';
 
 class CustomColorPickerWidgetView extends StatefulWidget {
   final CustomColorPickerWidget customColorPickerWidget;
@@ -113,7 +115,14 @@ class _CustomColorPickerWidgetViewState
               ? Text(
                   "Currently only hex values are supported: ${state.getValue(widget.customColorPickerWidget.dataPoint)}",
                 )
-              : ColorIndicator(color: Color.fromARGB(alpha, red, green, blue)),
+              : ColorIndicator(
+                  width: 32,
+                  height: 32,
+                  borderRadius: AppTokens.radiusSm,
+                  hasBorder: true,
+                  borderColor: context.colorScheme.outlineVariant,
+                  color: Color.fromARGB(alpha, red, green, blue),
+                ),
           onTap: () async {
             Color newColor = await colorPickerDialog(
               context,
