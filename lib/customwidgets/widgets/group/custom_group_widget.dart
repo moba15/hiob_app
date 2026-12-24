@@ -5,22 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:smart_home/customwidgets/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/custom_widget.dart';
 import 'package:smart_home/customwidgets/customwidgets_rework/divisionline/custom_divisionline_widget.dart';
+import 'package:smart_home/customwidgets/customwidgets_rework/switch/custom_switch_widget.dart';
 import 'package:smart_home/customwidgets/widgets/group/view/custom_group_widget_view.dart';
 import 'package:smart_home/customwidgets/widgets/group/view/settings/custom_group_widget_settings.dart';
+import 'package:smart_home/device/state/bloc/device_state_bloc.dart';
 import 'package:smart_home/services/service_container.dart';
 import 'package:smart_home/utils/icon_data_wrapper.dart';
+
+enum GroupWidgetMasterSwitchType { none, switchAll, switchAny }
 
 class CustomGroupWidget extends CustomWidget {
   List<dynamic> templates;
   bool isExtended;
   IconWrapper? iconWrapper;
-
+  GroupWidgetMasterSwitchType masterSwitchType;
   CustomGroupWidget({
     String? id,
     required super.name,
     this.templates = const [],
     this.isExtended = true,
     this.iconWrapper,
+    this.masterSwitchType = GroupWidgetMasterSwitchType.switchAny,
   }) : super(
          type: WidgetType.group,
          id: id ?? ServiceContainer.randomString(12),
@@ -56,6 +61,7 @@ class CustomGroupWidget extends CustomWidget {
       "name": name,
       "isExtended": isExtended,
       "iconWrapper": iconWrapper,
+      "masterSwitchType": masterSwitchType.name,
     };
     List<Map<String, dynamic>> widgets = [];
     for (dynamic w in templates) {
@@ -135,6 +141,12 @@ class CustomGroupWidget extends CustomWidget {
       templates: templates,
       isExtended: json["isExtended"] ?? true,
       iconWrapper: iconWrapper,
+      masterSwitchType: json["masterSwitchType"] != null
+          ? GroupWidgetMasterSwitchType.values.firstWhere(
+              (element) => element.name == json["masterSwitchType"],
+              orElse: () => GroupWidgetMasterSwitchType.switchAny,
+            )
+          : GroupWidgetMasterSwitchType.switchAny,
     );
   }
 
@@ -146,6 +158,7 @@ class CustomGroupWidget extends CustomWidget {
       templates: List.from(templates),
       isExtended: isExtended,
       iconWrapper: iconWrapper,
+      masterSwitchType: masterSwitchType,
     );
   }
 
@@ -175,5 +188,40 @@ class CustomGroupWidget extends CustomWidget {
 
   void removeTemplateAtIndex(int index) {
     templates.removeAt(index);
+  }
+
+  bool getMasterSwitchValue(DeviceState state) {
+    final switchValues = templates
+        .whereType<CustomSwitchWidget>()
+        .where((widget) => widget.dataPoint != null)
+        .map(
+          (widget) =>
+              widget.sendIfOn == state.getValue(widget.dataPoint).toString(),
+        );
+
+    return switch (masterSwitchType) {
+      GroupWidgetMasterSwitchType.none => false,
+      GroupWidgetMasterSwitchType.switchAny => switchValues.any((v) => v),
+      GroupWidgetMasterSwitchType.switchAll => switchValues.every((v) => v),
+    };
+  }
+
+  void setMasterSwitchValue(DeviceStateBloc bloc, bool value) {
+    if (masterSwitchType == GroupWidgetMasterSwitchType.none) {
+      return;
+    }
+
+    for (final widget in templates.whereType<CustomSwitchWidget>()) {
+      final dataPoint = widget.dataPoint;
+      if (dataPoint == null) continue;
+
+      final rawValue = value ? widget.sendIfOn : widget.sendIfOff;
+      bloc.add(
+        DeviceControlRequested(
+          deviceId: dataPoint,
+          value: bool.tryParse(rawValue.trim()) ?? rawValue,
+        ),
+      );
+    }
   }
 }

@@ -18,6 +18,14 @@ import 'package:smart_home/utils/app_locallization_shortcut.dart';
 import 'package:smart_home/utils/icon_data_wrapper.dart';
 import 'package:smart_home/settings/general_settings/view/template_adder.dart';
 
+String _masterSwitchTypeLabel(GroupWidgetMasterSwitchType type) {
+  return switch (type) {
+    GroupWidgetMasterSwitchType.none => "Disabled",
+    GroupWidgetMasterSwitchType.switchAny => "Any on",
+    GroupWidgetMasterSwitchType.switchAll => "All on",
+  };
+}
+
 class CustomGroupWidgetSettingsPage extends StatelessWidget {
   final CustomGroupWidget customGroupWidget;
 
@@ -50,15 +58,41 @@ class CustomGroupWidgetSettingsPage extends StatelessWidget {
   Widget toggleWidget(BuildContext context) {
     return StatefulBuilder(
       builder: (context, setState) {
-        return CheckboxListTile(
-          onChanged: (value) {
-            setState(() {
-              clone.isExtended = value ?? true;
-            });
-          },
-          value: clone.isExtended,
-          title: Text(getAppLocalizations(context).expanded),
-          secondary: const Icon(Icons.expand),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CheckboxListTile(
+              onChanged: (value) {
+                setState(() {
+                  clone.isExtended = value ?? true;
+                });
+              },
+              value: clone.isExtended,
+              title: Text(getAppLocalizations(context).expanded),
+              secondary: const Icon(Icons.expand),
+            ),
+            ListTile(
+              leading: const Icon(Icons.toggle_on),
+              title: const Text("Master Switch"),
+              trailing: DropdownButton<GroupWidgetMasterSwitchType>(
+                value: clone.masterSwitchType,
+                items: GroupWidgetMasterSwitchType.values
+                    .map(
+                      (type) => DropdownMenuItem<GroupWidgetMasterSwitchType>(
+                        value: type,
+                        child: Text(_masterSwitchTypeLabel(type)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    clone.masterSwitchType = value;
+                  });
+                },
+              ),
+            ),
+          ],
         );
       },
     );
@@ -76,6 +110,7 @@ class CustomGroupWidgetSettingsPage extends StatelessWidget {
     customGroupWidget.templates = clone.templates;
     customGroupWidget.isExtended = clone.isExtended;
     customGroupWidget.iconWrapper = clone.iconWrapper;
+    customGroupWidget.masterSwitchType = clone.masterSwitchType;
     screenManager.update();
   }
 
@@ -186,6 +221,28 @@ class _CustomGroupWidgetSettingsState extends State<CustomGroupWidgetSettings> {
                 });
               },
               value: widget.customGroupWidget.isExtended,
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            const Text("Master Switch: ", style: TextStyle(fontSize: 17)),
+            DropdownButton<GroupWidgetMasterSwitchType>(
+              value: widget.customGroupWidget.masterSwitchType,
+              items: GroupWidgetMasterSwitchType.values
+                  .map(
+                    (type) => DropdownMenuItem<GroupWidgetMasterSwitchType>(
+                      value: type,
+                      child: Text(_masterSwitchTypeLabel(type)),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v == null) return;
+                setState(() {
+                  widget.customGroupWidget.masterSwitchType = v;
+                });
+              },
             ),
           ],
         ),
