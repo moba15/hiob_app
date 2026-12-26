@@ -274,19 +274,38 @@ class _SecondaryAddressSettingsState extends State<_SecondaryAddressSettings> {
           value: widget.ioBrokerManager.useSecondaryAddress,
           onChanged: (v) async {
             if (v == true) {
-              var status = await Permission.location.status;
-              if (status.isDenied) {
-                showDialog(
+              PermissionStatus status =
+                  await Permission.locationWhenInUse.status;
+              if (!status.isGranted && !status.isPermanentlyDenied) {
+                status = await Permission.locationWhenInUse.request();
+              }
+              if (!status.isGranted) {
+                if (!context.mounted) {
+                  return;
+                }
+                final bool permanentlyDenied =
+                    status.isPermanentlyDenied || status.isRestricted;
+                await showDialog(
                   context: context,
-                  builder: (context) {
+                  builder: (dialogContext) {
                     return AlertDialog(
                       title: const Text("Missing Permissions"),
-                      content: const Text(
-                        "To use this feature this app needd access to your location in order to check the current Wifi name",
+                      content: Text(
+                        permanentlyDenied
+                            ? "Location permission is disabled in system settings. Please enable it in Settings so the app can check your current WiFi name."
+                            : "To use this feature, this app needs access to your location in order to check the current WiFi name.",
                       ),
                       actions: [
+                        if (permanentlyDenied)
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop();
+                              openAppSettings();
+                            },
+                            child: const Text("Open Settings"),
+                          ),
                         TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
                           child: const Text("Back"),
                         ),
                       ],
@@ -297,6 +316,9 @@ class _SecondaryAddressSettingsState extends State<_SecondaryAddressSettings> {
               }
             }
 
+            if (!mounted) {
+              return;
+            }
             setState(() {
               widget.ioBrokerManager.changeUseSecondaryAddress(v ?? false);
             });

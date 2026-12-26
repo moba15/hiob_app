@@ -82,7 +82,7 @@ class __NotificationSettingsBodyState extends State<_NotificationSettingsBody> {
       case NotificationAuthStatus.loggedInAndEnabled:
         return "Logged in and enabled";
       case NotificationAuthStatus.nonAndroid:
-        return "Currently only supported on Android";
+        return "Only supported on Android and iOS";
       case NotificationAuthStatus.error:
         return "Error";
     }
@@ -130,7 +130,7 @@ class __NotificationSettingsBodyState extends State<_NotificationSettingsBody> {
       case NotificationAuthStatus.error:
         return Icons.error_outline_rounded;
       case NotificationAuthStatus.nonAndroid:
-        return Icons.phone_android_rounded;
+        return Icons.smartphone_rounded;
     }
   }
 
@@ -285,7 +285,8 @@ class _InfoAlertDialog extends StatelessWidget {
             ),
             const TextSpan(text: ".\n\n"),
             TextSpan(
-              text: "https://github.com/moba15/ioBroker.hiob/tree/development/docs",
+              text:
+                  "https://github.com/moba15/ioBroker.hiob/tree/development/docs",
               style: context.textTheme.bodySmall?.copyWith(
                 color: cs.primary,
                 decoration: TextDecoration.underline,

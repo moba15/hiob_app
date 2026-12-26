@@ -1,6 +1,8 @@
-.PHONY: clean build-android-appbundle-dev build-android-appbundle-prod build-android-apk-dev build-android-apk-prod build-linux build-windows build-macos pub-get format format-check test
+.PHONY: clean build-android-appbundle-dev build-android-appbundle-prod build-android-apk-dev build-android-apk-prod build-ios-no-codesign build-ios-ipa build-linux build-windows build-macos pub-get format format-check test
 
 BUILD_NUMBER = $(shell git rev-list --count HEAD)
+RAW_VERSION ?= $(shell awk '/^version:/ {print $$2; exit}' pubspec.yaml)
+IOS_BUILD_NAME ?= $(shell printf '%s' "$(RAW_VERSION)" | sed 's/^v//; s/[+-].*//' | awk -F. '{printf "%d.%d.%d", $$1+0, $$2+0, $$3+0}')
 BUILD_ARGS = --no-tree-shake-icons
 
 ifneq ($(SUPABASE_URL),)
@@ -25,6 +27,12 @@ build-android-apk-dev:
 
 build-android-apk-prod:
 	flutter build apk --flavor prod --build-number=$(BUILD_NUMBER) $(BUILD_ARGS)
+
+build-ios-no-codesign:
+	flutter build ios --release --no-codesign --build-name=$(IOS_BUILD_NAME) --build-number=$(BUILD_NUMBER) $(BUILD_ARGS)
+
+build-ios-ipa:
+	flutter build ipa --release --build-name=$(IOS_BUILD_NAME) --build-number=$(BUILD_NUMBER) $(if $(EXPORT_OPTIONS_PLIST),--export-options-plist=$(EXPORT_OPTIONS_PLIST),) $(BUILD_ARGS)
 
 build-linux:
 	flutter config --enable-linux-desktop

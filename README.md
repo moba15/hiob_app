@@ -5,6 +5,9 @@ Please note this [repository](https://github.com/moba15/ioBroker.hiob) and relea
 ## Download
 [![image](batches/playstore/en.svg)](https://play.google.com/store/apps/details?id=de.bachmaier.smart_home)
 
+## iOS Release & CI Setup
+See [docs/IOS_RELEASE_SETUP.md](docs/IOS_RELEASE_SETUP.md) for instructions on configuring Apple code signing, GitHub Secrets, and TestFlight uploads from Linux.
+
 ## 0.1.000-alpha.3
 - Added first gRPC support
 - Added support for client side states database

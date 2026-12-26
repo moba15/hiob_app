@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_home/firebase_options.dart';
 import 'package:smart_home/repository/general_repository.dart';
 import 'package:smart_home/repository/notification_repository.dart';
 import 'package:smart_home/services/background_service_container.dart';
@@ -17,8 +19,12 @@ import 'package:smart_home/services/connection/connection_service_interface.dart
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `Firebase.initializeApp()` before using other Firebase services.
+  WidgetsFlutterBinding.ensureInitialized();
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
   debugPrint("Handling a background message: ${message.messageId}");
 
   final service = await BackgroundServiceContaier.create();
@@ -119,8 +125,27 @@ class NotificationServiceImpl with WidgetsBindingObserver {
     );
   }
 
+  bool get _isPushPlatformSupported => Platform.isAndroid || Platform.isIOS;
+
+  Future<String?> _getFcmToken() async {
+    if (Platform.isIOS) {
+      String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      for (int attempt = 0; apnsToken == null && attempt < 5; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      }
+      if (apnsToken == null) {
+        LoggingService.instance.warning(
+          "NotificationService | APNs token not yet available; waiting for onTokenRefresh.",
+        );
+        return null;
+      }
+    }
+    return FirebaseMessaging.instance.getToken();
+  }
+
   Future<void> _tryLoginOnStartup() async {
-    if (Platform.isAndroid == false) {
+    if (!_isPushPlatformSupported) {
       await notificationRepository.updateAuthStatus(
         NotificationAuthStatus.nonAndroid,
       );
@@ -148,14 +173,14 @@ class NotificationServiceImpl with WidgetsBindingObserver {
   bool _isFirebaseInitialized = false;
 
   Future<bool> _initFirebaseMessaging() async {
-    if (Platform.isAndroid == false) {
+    if (!_isPushPlatformSupported) {
       await notificationRepository.updateAuthStatus(
         NotificationAuthStatus.nonAndroid,
       );
       return false;
     }
     if (_isFirebaseInitialized) {
-      String? token = await FirebaseMessaging.instance.getToken();
+      final String? token = await _getFcmToken();
       if (token != null) {
         await _registerFCMToken(token);
       }
@@ -163,31 +188,43 @@ class NotificationServiceImpl with WidgetsBindingObserver {
     }
 
     try {
-      if (Platform.isAndroid || Platform.isIOS) {
-        final notificationSettings = await FirebaseMessaging.instance
-            .requestPermission(provisional: true);
-
-        if (notificationSettings.authorizationStatus ==
-                AuthorizationStatus.authorized ||
-            notificationSettings.authorizationStatus ==
-                AuthorizationStatus.provisional) {
-          FirebaseMessaging.onMessage.listen(_handleMessage);
-          FirebaseMessaging.onBackgroundMessage(
-            _firebaseMessagingBackgroundHandler,
+      final notificationSettings = await FirebaseMessaging.instance
+          .requestPermission(
+            alert: true,
+            badge: true,
+            sound: true,
+            provisional: true,
           );
 
-          String? token = await FirebaseMessaging.instance.getToken();
-          if (token != null) {
-            await _registerFCMToken(token);
-          }
-
-          FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-            _registerFCMToken(newToken);
-          });
-
-          _isFirebaseInitialized = true;
-          return true;
+      if (notificationSettings.authorizationStatus ==
+              AuthorizationStatus.authorized ||
+          notificationSettings.authorizationStatus ==
+              AuthorizationStatus.provisional) {
+        if (Platform.isIOS) {
+          await FirebaseMessaging.instance
+              .setForegroundNotificationPresentationOptions(
+                alert: true,
+                badge: true,
+                sound: true,
+              );
         }
+
+        FirebaseMessaging.onMessage.listen(_handleMessage);
+        FirebaseMessaging.onBackgroundMessage(
+          _firebaseMessagingBackgroundHandler,
+        );
+
+        FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+          _registerFCMToken(newToken);
+        });
+
+        final String? token = await _getFcmToken();
+        if (token != null) {
+          await _registerFCMToken(token);
+        }
+
+        _isFirebaseInitialized = true;
+        return true;
       }
       return false;
     } catch (e) {
@@ -325,7 +362,7 @@ class NotificationServiceImpl with WidgetsBindingObserver {
     required String userUuid,
     required String password,
   }) async {
-    if (!Platform.isAndroid) {
+    if (!_isPushPlatformSupported) {
       return NotificationAuthStatus.nonAndroid;
     }
     await updateUserUuid(userUuid);

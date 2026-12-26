@@ -19,34 +19,45 @@ class CustomNetworkPlayerWidgetView extends StatefulWidget {
 
 class _CustomNetworkPlayerWidgetViewState
     extends State<CustomNetworkPlayerWidgetView> {
-  late VlcPlayerController _vlcPlayerController;
+  VlcPlayerController? _vlcPlayerController;
+
+  bool get _isSupportedPlatform => Platform.isAndroid || Platform.isIOS;
+
   @override
   void initState() {
-    _vlcPlayerController = VlcPlayerController.network(
-      widget.customNetworkPlayer.url ?? "ok",
-    );
-
     super.initState();
+    final url = widget.customNetworkPlayer.url;
+    if (_isSupportedPlatform && url != null && url.isNotEmpty) {
+      _vlcPlayerController = VlcPlayerController.network(url);
+    }
+  }
+
+  @override
+  void dispose() {
+    _vlcPlayerController?.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!Platform.isAndroid) {
+    if (!_isSupportedPlatform) {
       return const Padding(
         padding: AppTokens.cardPadding,
-        child: Center(child: Text("Only Supported on android")),
+        child: Center(child: Text("Only supported on Android and iOS")),
       );
     }
-    if (widget.customNetworkPlayer.url == null) {
+    if (widget.customNetworkPlayer.url == null ||
+        widget.customNetworkPlayer.url!.isEmpty ||
+        _vlcPlayerController == null) {
       return const Padding(
         padding: AppTokens.cardPadding,
-        child: Text("Emtpy url"),
+        child: Text("Empty url"),
       );
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppTokens.radiusLg),
       child: VlcPlayer(
-        controller: _vlcPlayerController,
+        controller: _vlcPlayerController!,
         aspectRatio:
             widget.customNetworkPlayer.width *
             1.0 /

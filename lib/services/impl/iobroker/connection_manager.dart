@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart' hide ConnectionState;
@@ -15,41 +14,12 @@ import 'package:smart_home/manager/samart_home/iobroker_manager.dart';
 import 'package:smart_home/services/connection/connection_service_interface.dart';
 import 'package:smart_home/services/device/device_service_interface.dart';
 import 'package:smart_home/services/logging/logging_service.dart';
-import 'package:smart_home/utils/cryptojs_aes_encryption_helper.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class IoBrokerConnectionService
     with WidgetsBindingObserver
     implements ConnectionServiceInterface {
   static const Duration _retryDelay = Duration(seconds: 3);
-
-  /// Static so it can be used by the background runner
-  static Map<String, dynamic> decryptAes({
-    required Map<String, dynamic> rawMap,
-    required String secureKey,
-    StreamController<ConnectionStatus>? connectionStatusStreamController,
-    Function? onError,
-  }) {
-    String pass = rawMap["type"];
-    if (secureKey.isNotEmpty && rawMap["content"].runtimeType == String) {
-      pass = secureKey + pass;
-      try {
-        rawMap["content"] = jsonDecode(
-          decryptAESCryptoJS(rawMap["content"], pass),
-        );
-      } catch (e) {
-        connectionStatusStreamController?.add(ConnectionStatus.emptyAES);
-        if (onError != null) {
-          onError();
-        }
-      } finally {
-        print("Decrypt done!");
-      }
-    } else {
-      connectionStatusStreamController?.add(ConnectionStatus.emptyAES);
-    }
-    return rawMap;
-  }
 
   bool ioBConnected = false;
 
